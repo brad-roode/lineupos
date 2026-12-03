@@ -4,8 +4,18 @@ A simple, mobile-first booking and front-desk tool for small surf schools, start
 
 ## What's here
 
-- `index.html`: a clickable prototype of the guest booking flow and the owner dashboard. It uses sample data only: nothing is saved, booked or sent.
+| Folder | What it is | Netlify site |
+| --- | --- | --- |
+| `/` (root `index.html`) | Clickable prototype with sample data only; nothing is saved | sweet-tiramisu-7c5344 |
+| `danang-surf-club/` | Working test site for "Da Nang Surf Club": real bookings saved, owner dashboard, school sign-up form | danang-surf-club |
 
-## Deploying
+## danang-surf-club
 
-Netlify deploys this repo automatically. There is no build step; the site is served as-is from the repo root.
+- Guest booking page: `/` (tracked links: `/?src=instagram`)
+- Guest "manage my booking" page: `/b/<id>?t=<token>`
+- Owner dashboard: `/owner` (passcode set in the Netlify env var `OWNER_PASSCODE`)
+- School sign-up form for the BA: `/join` (Netlify Forms)
+- API: `netlify/functions/api.mts`, data in Netlify Blobs
+- School details (lessons, prices, times): `shared/school.mjs` (sample data for testing)
+
+Netlify settings for this site: base directory `danang-surf-club`, no build command, publish directory `public`.

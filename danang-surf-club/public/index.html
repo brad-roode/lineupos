@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Da Nang Surf Club · Book a lesson</title>
+<meta name="description" content="Book a surf lesson with Da Nang Surf Club (test site).">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0F5E63">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="testbar" data-t="testbar">Test site · sample school, prices and times · no real lessons</div>
+
+  <!-- STEP: lessons -->
+  <section id="s-home">
+    <div class="hero">
+      <div style="display:flex;justify-content:flex-end">
+        <div class="lang"><button type="button" data-lang="en" class="on">EN</button><button type="button" data-lang="vi">VI</button></div>
+      </div>
+      <div class="row">
+        <div class="logo" aria-hidden="true" id="logo">DN</div>
+        <div>
+          <div style="color:#fff;font-size:21px;font-weight:800" id="schoolName">Da Nang Surf Club</div>
+          <div style="color:#D8EEEF;font-size:13px" id="schoolArea"></div>
+        </div>
+      </div>
+    </div>
+    <div class="pad">
+      <h1 class="h3" data-t="choose">Choose a lesson</h1>
+      <div id="lessons" style="display:flex;flex-direction:column;gap:12px"><span class="spin"></span></div>
+      <div class="card" style="background:var(--surface);border:0">
+        <div style="font-size:14px;font-weight:600" data-t="questions">Questions? We reply fast.</div>
+        <div class="grid2">
+          <a class="btn line sm" id="waContact" target="_blank" rel="noopener">WhatsApp</a>
+          <a class="btn line sm" id="zaloContact" target="_blank" rel="noopener">Zalo</a>
+        </div>
+      </div>
+      <div class="tiny" style="text-align:center">Powered by LineupOS</div>
+    </div>
+  </section>
+
+  <!-- STEP: time -->
+  <section id="s-time" class="hidden">
+    <div class="pad">
+      <div class="row">
+        <button type="button" class="back" data-back="home" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+        <div><h2 class="h2" id="timeTitle"></h2><div class="small" id="timeSub"></div></div>
+      </div>
+      <div class="days" id="days"></div>
+      <div class="note warn" data-t="tideNote"></div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div class="h3" id="dayLabel"></div>
+        <div id="slots" style="display:flex;flex-direction:column;gap:10px"></div>
+      </div>
+      <div class="between">
+        <div class="h3" data-t="surfers">Surfers</div>
+        <div class="stepper"><button type="button" data-step="-1" aria-label="Fewer surfers">−</button><output id="surfers">1</output><button type="button" data-step="1" aria-label="More surfers">+</button></div>
+      </div>
+      <div style="margin-top:auto"><button type="button" class="btn primary" id="toDetails" disabled></button></div>
+    </div>
+  </section>
+
+  <!-- STEP: details -->
+  <section id="s-details" class="hidden">
+    <form class="pad" id="detailsForm" novalidate>
+      <div class="row">
+        <button type="button" class="back" data-back="time" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+        <h2 class="h2" data-t="yourDetails">Your details</h2>
+      </div>
+      <div class="card" style="background:var(--surface);border:0;gap:4px">
+        <div class="h3" id="sumLesson"></div>
+        <div class="small" id="sumWhen"></div>
+      </div>
+      <label class="f"><span data-t="fullName">Full name</span><input id="name" autocomplete="name" required maxlength="60"></label>
+      <label class="f"><span data-t="phone">WhatsApp or Zalo number</span><input id="phone" inputmode="tel" autocomplete="tel" required maxlength="30" placeholder="+61 412 345 678"><span class="tiny" style="font-weight:400" data-t="phoneHint"></span></label>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div class="small" style="font-weight:600;color:var(--ink)" data-t="useApp">We'll message you on</div>
+        <div class="grid2" id="channelOpts">
+          <button type="button" class="opt sel" data-channel="whatsapp">WhatsApp</button>
+          <button type="button" class="opt" data-channel="zalo">Zalo</button>
+        </div>
+      </div>
+      <label class="check"><input type="checkbox" id="waiver"><span data-t="waiver"></span></label>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div class="h3" data-t="howPay">How do you want to pay?</div>
+        <div class="grid2" id="payOpts">
+          <button type="button" class="opt sel" data-pay="qr" data-t="payQR">Deposit by bank QR</button>
+          <button type="button" class="opt" data-pay="beach" data-t="payBeach">Pay at the beach</button>
+        </div>
+        <div class="tiny" id="payNote" style="line-height:1.45"></div>
+      </div>
+      <div style="margin-top:auto;display:flex;flex-direction:column;gap:8px">
+        <div class="between" style="font-size:14px"><span class="small" style="font-size:14px" data-t="total">Total</span><b id="totalAmt"></b></div>
+        <div class="between" style="font-size:14px" id="depRow"><span class="small" style="font-size:14px" data-t="depositNow">Deposit now</span><b id="depAmt"></b></div>
+        <div class="between" style="font-size:14px"><span class="small" style="font-size:14px" data-t="atBeach">At the beach</span><b id="balAmt"></b></div>
+        <div class="note bad hidden" id="bookErr"></div>
+        <button type="submit" class="btn primary" id="bookBtn"></button>
+      </div>
+    </form>
+  </section>
+
+  <!-- STEP: QR -->
+  <section id="s-qr" class="hidden">
+    <div class="pad">
+      <h2 class="h2" data-t="payDeposit">Pay your deposit</h2>
+      <div class="qr" role="img" aria-label="Sample QR code, not a real payment code"><svg id="qrSvg" viewBox="0 0 29 29" width="100%" height="100%" shape-rendering="crispEdges"></svg></div>
+      <div class="tiny" style="text-align:center" data-t="qrSample"></div>
+      <div class="card" style="gap:8px">
+        <div class="between small"><span data-t="amount">Amount</span><b style="color:var(--ink)" id="qrAmt"></b></div>
+        <div class="between small"><span data-t="payTo">Pay to</span><b style="color:var(--ink)" id="qrTo"></b></div>
+        <div class="between small"><span data-t="transferNote">Transfer note</span><b style="color:var(--ink)" id="qrRef"></b></div>
+      </div>
+      <div class="note good" data-t="qrHelp"></div>
+      <div style="margin-top:auto"><button type="button" class="btn primary" id="paidBtn" data-t="paid">I've paid</button></div>
+    </div>
+  </section>
+
+  <!-- STEP: confirmed -->
+  <section id="s-done" class="hidden">
+    <div class="pad" style="padding-top:28px">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center">
+        <div style="width:64px;height:64px;border-radius:999px;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+        <h2 class="h1" id="doneTitle"></h2>
+        <div class="small" id="doneWhen"></div>
+        <div id="donePay"></div>
+      </div>
+      <div class="card" style="background:var(--surface);border:0;gap:8px">
+        <div class="small" style="color:var(--ink);font-weight:600" data-t="saveLink"></div>
+        <div class="bubble" id="manageLink" style="word-break:break-all"></div>
+        <button type="button" class="btn line sm" id="copyLink" data-t="copyLink">Copy link</button>
+      </div>
+      <div class="card" style="gap:6px"><div class="tiny" style="font-weight:600" data-t="meet">Meeting point</div><div style="font-size:14px" id="meetPoint"></div></div>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div class="h3" data-t="whatNext">What happens next</div>
+        <div class="row" style="align-items:flex-start"><div class="num">1</div><div style="font-size:14px" data-t="next1"></div></div>
+        <div class="row" style="align-items:flex-start"><div class="num">2</div><div style="font-size:14px" data-t="next2"></div></div>
+        <div class="row" style="align-items:flex-start"><div class="num">3</div><div style="font-size:14px" data-t="next3"></div></div>
+      </div>
+      <button type="button" class="btn soft sm" id="again" data-t="bookAnother" style="margin-top:auto">Book another lesson</button>
+    </div>
+  </section>
+</div>
+
+<script src="/common.js"></script>
+<script src="/i18n.js"></script>
+<script>
+(function () {
+  const { $, $$, api, todayVN, addDays, fmtDate, endTime, money, toast, copy, esc, sampleQR } = LU;
+  let S = null; // school
+  const st = { lang: "en", lesson: null, date: null, time: null, surfers: 1, pay: "qr", channel: "whatsapp", booking: null, avail: null };
+  let src = "direct";
+  try { st.lang = localStorage.getItem("lu-lang") || ((navigator.language || "").startsWith("vi") ? "vi" : "en"); } catch (e) {}
+  const T = (k, ...a) => { const v = (I18N[st.lang] || I18N.en)[k]; return typeof v === "function" ? v(...a) : v; };
+  const L = (o) => (o && (o[st.lang] || o.en)) || "";
+
+  // tracked link source: ?src=instagram
+  const qs = new URLSearchParams(location.search);
+  const rawSrc = (qs.get("src") || "").toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 40);
+  if (rawSrc) {
+    src = rawSrc;
+    try { sessionStorage.setItem("lu-src", src); } catch (e) {}
+    let seen = false; try { seen = sessionStorage.getItem("lu-seen-" + src); sessionStorage.setItem("lu-seen-" + src, "1"); } catch (e) {}
+    if (!seen) api("/visit", { body: { src } }).catch(() => {});
+  } else { try { src = sessionStorage.getItem("lu-src") || "direct"; } catch (e) {} }
+
+  function show(id) {
+    $$("section").forEach((s) => s.classList.toggle("hidden", s.id !== "s-" + id));
+    window.scrollTo(0, 0);
+  }
+  $$("[data-back]").forEach((b) => b.addEventListener("click", () => show(b.dataset.back)));
+
+  function applyLang() {
+    document.documentElement.lang = st.lang;
+    $$("[data-t]").forEach((el) => { const v = T(el.dataset.t); if (typeof v === "string") el.textContent = v; });
+    $$("[data-lang]").forEach((b) => b.classList.toggle("on", b.dataset.lang === st.lang));
+    if (S) { $("#schoolArea").textContent = L(S.area); renderLessons(); if (st.lesson) renderTime(); renderPay(); }
+  }
+  $$("[data-lang]").forEach((b) => b.addEventListener("click", () => { st.lang = b.dataset.lang; try { localStorage.setItem("lu-lang", st.lang); } catch (e) {} applyLang(); }));
+
+  const lessonObj = () => S.lessons.find((l) => l.id === st.lesson);
+  const priceText = (l) => money(l.price) + " " + (l.perSurfer ? T("perSurfer") : T("perLesson"));
+
+  function renderLessons() {
+    $("#lessons").innerHTML = S.lessons.map((l, i) => `
+      <div class="card">
+        <div class="between" style="align-items:flex-start">
+          <div><div style="font-size:16px;font-weight:700">${esc(L(l.name))}</div><div class="small">${esc(L(l.desc))}</div></div>
+          <div class="h3" style="white-space:nowrap;text-align:right">${money(l.price)}<div class="tiny">${l.perSurfer ? T("perSurfer") : T("perLesson")}</div></div>
+        </div>
+        <button type="button" class="btn ${i === 0 ? "primary" : "soft"} sm" data-lesson="${l.id}">${T("seeTimes")}</button>
+      </div>`).join("");
+    $$("[data-lesson]").forEach((b) => b.addEventListener("click", () => {
+      st.lesson = b.dataset.lesson; st.time = null; st.surfers = 1;
+      if (!st.date) st.date = todayVN();
+      show("time"); renderTime(); loadAvail();
+    }));
+  }
+
+  async function loadAvail() {
+    const date = st.date;
+    $("#slots").innerHTML = '<span class="spin"></span>';
+    try {
+      const a = await api("/availability?date=" + date);
+      if (date !== st.date) return;
+      st.avail = a.sessions;
+      renderSlots();
+    } catch (e) { $("#slots").innerHTML = `<div class="note bad">${esc(e.message)}</div>`; }
+  }
+
+  function renderTime() {
+    const l = lessonObj();
+    $("#timeTitle").textContent = L(l.name);
+    $("#timeSub").textContent = (l.durationMin / 60).toString().replace(".", st.lang === "vi" ? "," : ".") + (st.lang === "vi" ? " giờ · " : " h · ") + priceText(l);
+    const start = todayVN();
+    $("#days").innerHTML = Array.from({ length: S.daysAhead }, (_, i) => addDays(start, i)).map((d) =>
+      `<button type="button" class="opt day ${d === st.date ? "sel" : ""}" data-date="${d}"><span class="dw">${esc(fmtDate(d, st.lang, { weekday: "short" }))}</span><span class="dn">${Number(d.slice(8))}</span></button>`).join("");
+    $$("#days [data-date]").forEach((b) => b.addEventListener("click", () => { st.date = b.dataset.date; st.time = null; renderTime(); loadAvail(); }));
+    $("#dayLabel").textContent = fmtDate(st.date, st.lang, { weekday: "long", day: "numeric", month: "long" });
+    renderSlots();
+  }
+
+  function renderSlots() {
+    const l = lessonObj();
+    if (!st.avail) return;
+    const mine = st.avail.filter((s) => s.lesson === l.id);
+    if (!mine.length) { $("#slots").innerHTML = `<div class="small">${T("noTimes")}</div>`; }
+    else $("#slots").innerHTML = mine.map((s) => {
+      const dis = s.past || s.cancelled || s.left === 0;
+      const label = s.cancelled ? T("cancelledConditions") : s.past ? T("passed") : s.left === 0 ? T("full") : l.exclusive ? T("available") : T("spotsLeft", s.left);
+      return `<button type="button" class="opt slot ${st.time === s.time ? "sel" : ""}" data-time="${s.time}" ${dis ? "disabled" : ""}><span>${s.time} – ${endTime(s.time, l.durationMin)}</span><span class="tiny">${esc(label)}</span></button>`;
+    }).join("");
+    $$("#slots [data-time]").forEach((b) => b.addEventListener("click", () => {
+      st.time = b.dataset.time;
+      const left = maxSurfers(); if (st.surfers > left) st.surfers = left;
+      renderSlots();
+    }));
+    $("#surfers").textContent = st.surfers;
+    const btn = $("#toDetails");
+    btn.disabled = !st.time;
+    btn.textContent = st.time ? `${T("continue")} · ${st.time}, ${st.surfers} ${T("surfers").toLowerCase()}` : T("pickTime");
+  }
+  function maxSurfers() {
+    const l = lessonObj();
+    const s = st.avail && st.avail.find((x) => x.lesson === l.id && x.time === st.time);
+    const left = s ? (l.exclusive ? l.capacity : s.left) : l.maxPerBooking;
+    return Math.max(1, Math.min(l.maxPerBooking, left));
+  }
+  $$("[data-step]").forEach((b) => b.addEventListener("click", () => {
+    st.surfers = Math.max(1, Math.min(maxSurfers(), st.surfers + Number(b.dataset.step)));
+    renderSlots();
+  }));
+  $("#toDetails").addEventListener("click", () => { show("details"); fillDetails(); });
+
+  function amounts() {
+    const l = lessonObj();
+    const total = l.perSurfer ? l.price * st.surfers : l.price;
+    const dep = l.perSurfer ? l.deposit * st.surfers : l.deposit;
+    return { total, dep, bal: st.pay === "qr" ? total - dep : total };
+  }
+  function whenText() {
+    const l = lessonObj();
+    return `${fmtDate(st.date, st.lang)} · ${st.time} – ${endTime(st.time, l.durationMin)} · ${st.surfers} ${T("surfers").toLowerCase()}`;
+  }
+  function fillDetails() {
+    $("#sumLesson").textContent = L(lessonObj().name);
+    $("#sumWhen").textContent = whenText();
+    $("#bookErr").classList.add("hidden");
+    renderPay();
+  }
+  function renderPay() {
+    if (!st.lesson) return;
+    const a = amounts();
+    $$("#payOpts .opt").forEach((x) => x.classList.toggle("sel", x.dataset.pay === st.pay));
+    $("#payNote").textContent = st.pay === "qr" ? T("payQRNote") : T("payBeachNote");
+    $("#depRow").classList.toggle("hidden", st.pay !== "qr");
+    $("#totalAmt").textContent = money(a.total);
+    $("#depAmt").textContent = money(a.dep);
+    $("#balAmt").textContent = money(a.bal);
+    $("#bookBtn").textContent = st.pay === "qr" ? T("showQR") : T("bookNow");
+  }
+  $$("#payOpts .opt").forEach((b) => b.addEventListener("click", () => { st.pay = b.dataset.pay; renderPay(); }));
+  $$("#channelOpts .opt").forEach((b) => b.addEventListener("click", () => {
+    st.channel = b.dataset.channel; $$("#channelOpts .opt").forEach((x) => x.classList.toggle("sel", x === b));
+  }));
+
+  $("#detailsForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const err = $("#bookErr"); err.classList.add("hidden");
+    const btn = $("#bookBtn"); btn.disabled = true;
+    try {
+      const r = await api("/book", { body: {
+        lesson: st.lesson, date: st.date, time: st.time, surfers: st.surfers,
+        name: $("#name").value, phone: $("#phone").value, waiver: $("#waiver").checked,
+        pay: st.pay, channel: st.channel, lang: st.lang, src,
+      } });
+      st.booking = r;
+      if (st.pay === "qr") {
+        const a = amounts();
+        $("#qrAmt").textContent = money(a.dep);
+        $("#qrTo").textContent = S.name;
+        $("#qrRef").textContent = "LU-" + r.id.slice(0, 6).toUpperCase();
+        show("qr");
+      } else { showDone(); }
+    } catch (ex) {
+      err.textContent = ex.message; err.classList.remove("hidden");
+      if (ex.status === 409) loadAvail();
+    } finally { btn.disabled = false; }
+  });
+  $("#paidBtn").addEventListener("click", showDone);
+
+  function showDone() {
+    const first = ($("#name").value.trim().split(/\s+/)[0]) || "";
+    $("#doneTitle").textContent = T("booked", first);
+    $("#doneWhen").innerHTML = esc(L(lessonObj().name)) + "<br>" + esc(whenText());
+    $("#donePay").innerHTML = st.pay === "qr" ? `<span class="pill ok">${T("depositSent")}</span>` : `<span class="pill wait">${T("payAtBeach")}</span>`;
+    const link = location.origin + "/b/" + st.booking.id + "?t=" + st.booking.token;
+    $("#manageLink").textContent = link;
+    $("#meetPoint").textContent = L(S.meetPoint);
+    show("done");
+  }
+  $("#copyLink").addEventListener("click", async () => { if (await copy($("#manageLink").textContent)) toast(T("copied")); });
+  $("#again").addEventListener("click", () => { st.lesson = null; st.time = null; st.surfers = 1; show("home"); });
+
+  // start
+  api("/config").then((c) => {
+    S = c.school;
+    $("#schoolName").textContent = S.name;
+    $("#logo").textContent = S.initials;
+    $("#waContact").href = "https://wa.me/" + S.whatsapp;
+    $("#zaloContact").href = "https://zalo.me/" + S.zalo;
+    sampleQR($("#qrSvg"));
+    applyLang();
+  }).catch((e) => { $("#lessons").innerHTML = `<div class="note bad">${esc(e.message)}</div>`; });
+  applyLang();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Your booking · Da Nang Surf Club</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0F5E63">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="testbar" data-t="testbar">Test site · sample school, prices and times · no real lessons</div>
+  <div class="hero" style="gap:10px">
+    <div class="between">
+      <div class="row"><div class="logo" aria-hidden="true" style="width:40px;height:40px;font-size:15px" id="logo">DN</div><div style="color:#fff;font-weight:800;font-size:17px" id="schoolName">Da Nang Surf Club</div></div>
+      <div class="lang"><button type="button" data-lang="en" class="on">EN</button><button type="button" data-lang="vi">VI</button></div>
+    </div>
+  </div>
+  <main class="pad" id="main"><span class="spin"></span></main>
+</div>
+<script src="/common.js"></script>
+<script src="/i18n.js"></script>
+<script>
+(function () {
+  const { $, $$, api, todayVN, addDays, fmtDate, endTime, money, toast, esc } = LU;
+  const id = location.pathname.split("/").filter(Boolean).pop();
+  const t = new URLSearchParams(location.search).get("t") || "";
+  const st = { lang: "en", data: null, mode: "view", date: null, time: null, avail: null, cancelArmed: false };
+  const T = (k, ...a) => { const v = (I18N[st.lang] || I18N.en)[k]; return typeof v === "function" ? v(...a) : v; };
+  const L = (o) => (o && (o[st.lang] || o.en)) || "";
+
+  $$("[data-lang]").forEach((b) => b.addEventListener("click", () => { st.lang = b.dataset.lang; try { localStorage.setItem("lu-lang", st.lang); } catch (e) {} render(); }));
+
+  async function load() {
+    try {
+      st.data = await api(`/booking?id=${encodeURIComponent(id)}&t=${encodeURIComponent(t)}`);
+      if (!localStorage.getItem("lu-lang")) st.lang = st.data.booking.lang || "en";
+      else st.lang = localStorage.getItem("lu-lang");
+      if (st.data.booking.status === "weather") { st.mode = "rebook"; st.date = st.data.booking.date; }
+      render();
+      if (st.mode === "rebook") loadAvail();
+    } catch (e) {
+      $("#main").innerHTML = `<div class="note bad">${esc(T("notFound"))}</div>`;
+    }
+  }
+
+  function statusPill(b) {
+    const map = { booked: b.confirmed ? ["ok", T("statusConfirmed")] : ["ok", T("statusBooked")], cancelled: ["no", T("statusCancelled")], weather: ["wait", T("statusWeather")], "refund-requested": ["wait", T("statusRefund")], refunded: ["grey", T("statusRefunded")] };
+    const [cls, txt] = map[b.status] || ["grey", b.status];
+    return `<span class="pill ${cls}">${esc(txt)}</span>`;
+  }
+
+  function render() {
+    document.documentElement.lang = st.lang;
+    $$("[data-t]").forEach((el) => { const v = T(el.dataset.t); if (typeof v === "string") el.textContent = v; });
+    $$("[data-lang]").forEach((x) => x.classList.toggle("on", x.dataset.lang === st.lang));
+    if (!st.data) return;
+    const { booking: b, school: S } = st.data;
+    $("#schoolName").textContent = S.name; $("#logo").textContent = S.initials;
+    const l = S.lessons.find((x) => x.id === b.lesson);
+    const when = `${fmtDate(b.date, st.lang, { weekday: "long", day: "numeric", month: "long" })} · ${b.time} – ${endTime(b.time, l.durationMin)}`;
+    const upcoming = b.date >= todayVN();
+    let html = `
+      <h1 class="h2">${T("yourBooking")}</h1>
+      <div class="card" style="gap:6px">
+        <div class="between"><div class="h3">${esc(L(l.name))}</div>${statusPill(b)}</div>
+        <div class="small">${esc(when)}</div>
+        <div class="small">${esc(b.name)} · ${b.surfers} ${esc(T("surfers").toLowerCase())}</div>
+        <div class="tiny">${T("meet")}: ${esc(L(S.meetPoint))}</div>
+      </div>`;
+
+    if (b.status === "weather") {
+      html += `<div class="note warn" style="font-size:14px"><b>${T("weatherTitle")}</b><br>${T("weatherBody")}</div>`;
+    }
+    if (b.status === "booked" && !b.confirmed && upcoming && st.mode === "view") {
+      html += `<div class="card" style="background:var(--accent-soft);border:0"><div class="h3">${T("confirmQ")}</div><button type="button" class="btn primary" id="confirmBtn">${T("confirmYes")}</button></div>`;
+    }
+    if (b.status === "booked" && b.confirmed && st.mode === "view") {
+      html += `<div class="note good">${T("confirmedThanks")}</div>`;
+    }
+    if (b.status === "refund-requested") html += `<div class="note good">${T("refundDone")}</div>`;
+    if (b.status === "cancelled") html += `<div class="note bad">${T("cancelledDone")}</div>`;
+
+    if (st.mode === "rebook") {
+      html += `
+        <div class="h3">${b.status === "weather" ? T("pickNewTime") : T("changeTime")}</div>
+        <div class="days" id="days"></div>
+        <div id="slots" style="display:flex;flex-direction:column;gap:10px"></div>
+        <div class="note bad hidden" id="err"></div>
+        <button type="button" class="btn primary" id="moveBtn" ${st.time ? "" : "disabled"}>${T("moveBooking")}</button>`;
+      if (b.status === "weather") html += `<div class="tiny" style="text-align:center">or</div><button type="button" class="btn line sm" id="refundBtn">${T("refundInstead")}</button>`;
+      else html += `<button type="button" class="btn soft sm" id="backView">←</button>`;
+    } else if (b.status === "booked" && upcoming) {
+      html += `<div class="grid2"><button type="button" class="btn line sm" id="changeBtn">${T("changeTime")}</button><button type="button" class="btn line sm" id="cancelBtn" style="color:var(--bad-ink)">${st.cancelArmed ? T("cancelSure") : T("cancelBooking")}</button></div>`;
+    }
+    html += `<a class="btn soft sm" style="margin-top:auto" target="_blank" rel="noopener" href="https://wa.me/${S.whatsapp}">${T("contactSchool")}</a>`;
+    $("#main").innerHTML = html;
+
+    if (st.mode === "rebook") renderPicker();
+    const on = (sel, fn) => { const el = $(sel); if (el) el.addEventListener("click", fn); };
+    on("#confirmBtn", () => act("/booking/confirm", {}));
+    on("#changeBtn", () => { st.mode = "rebook"; st.date = b.date >= todayVN() ? b.date : todayVN(); st.time = null; render(); loadAvail(); });
+    on("#backView", () => { st.mode = "view"; render(); });
+    on("#cancelBtn", () => { if (!st.cancelArmed) { st.cancelArmed = true; render(); return; } act("/booking/cancel", {}); });
+    on("#refundBtn", () => act("/booking/refund", {}));
+    on("#moveBtn", () => act("/booking/rebook", { date: st.date, time: st.time }, T("moved")));
+  }
+
+  function renderPicker() {
+    const { booking: b, school: S } = st.data;
+    const l = S.lessons.find((x) => x.id === b.lesson);
+    const start = todayVN();
+    $("#days").innerHTML = Array.from({ length: S.daysAhead }, (_, i) => addDays(start, i)).map((d) =>
+      `<button type="button" class="opt day ${d === st.date ? "sel" : ""}" data-date="${d}"><span class="dw">${esc(fmtDate(d, st.lang, { weekday: "short" }))}</span><span class="dn">${Number(d.slice(8))}</span></button>`).join("");
+    $$("#days [data-date]").forEach((x) => x.addEventListener("click", () => { st.date = x.dataset.date; st.time = null; render(); loadAvail(); }));
+    if (!st.avail) { $("#slots").innerHTML = '<span class="spin"></span>'; return; }
+    const mine = st.avail.filter((s) => s.lesson === l.id);
+    $("#slots").innerHTML = mine.map((s) => {
+      const own = s.time === b.time && st.date === b.date;
+      const left = s.left;
+      const fits = l.exclusive ? left > 0 : left >= b.surfers;
+      const dis = s.past || s.cancelled || own || !fits;
+      const label = s.cancelled ? T("cancelledConditions") : s.past ? T("passed") : !fits ? T("full") : l.exclusive ? T("available") : T("spotsLeft", left);
+      return `<button type="button" class="opt slot ${st.time === s.time ? "sel" : ""}" data-time="${s.time}" ${dis ? "disabled" : ""}><span>${s.time} – ${endTime(s.time, l.durationMin)}</span><span class="tiny">${esc(label)}</span></button>`;
+    }).join("") || `<div class="small">${T("noTimes")}</div>`;
+    $$("#slots [data-time]").forEach((x) => x.addEventListener("click", () => { st.time = x.dataset.time; render(); }));
+  }
+
+  async function loadAvail() {
+    const d = st.date; st.avail = null;
+    try { const a = await api("/availability?date=" + d); if (d === st.date) { st.avail = a.sessions; render(); } } catch (e) { toast(e.message); }
+  }
+
+  async function act(path, extra, okMsg) {
+    try {
+      const r = await api(path, { body: Object.assign({ id, t }, extra) });
+      st.data.booking = r.booking; st.mode = "view"; st.cancelArmed = false;
+      render(); if (okMsg) toast(okMsg);
+    } catch (e) {
+      const err = $("#err");
+      if (err) { err.textContent = e.message; err.classList.remove("hidden"); } else toast(e.message);
+      if (e.status === 409) loadAvail();
+    }
+  }
+
+  try { st.lang = localStorage.getItem("lu-lang") || "en"; } catch (e) {}
+  render();
+  load();
+})();
+</script>
+</body>
+</html>

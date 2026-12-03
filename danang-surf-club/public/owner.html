@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Owner · Da Nang Surf Club</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#12202B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Surf Club">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<div class="wrap grey" id="app">
+  <div class="testbar">Test site · sample data · LineupOS owner dashboard</div>
+
+  <!-- LOGIN -->
+  <section id="v-login" class="pad hidden" style="justify-content:center">
+    <div class="card" style="gap:14px">
+      <h1 class="h2">Owner login</h1>
+      <div class="small">Da Nang Surf Club</div>
+      <form id="loginForm" style="display:flex;flex-direction:column;gap:12px">
+        <label class="f">Passcode<input id="pass" type="password" inputmode="numeric" autocomplete="current-password" required></label>
+        <div class="note bad hidden" id="loginErr"></div>
+        <button class="btn primary" type="submit">Log in</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- DAY -->
+  <section id="v-day" class="hidden" style="display:flex;flex-direction:column;flex-grow:1">
+    <div style="padding:16px 20px 8px;display:flex;flex-direction:column;gap:12px">
+      <div class="between">
+        <div><div class="small" id="schoolName">Da Nang Surf Club</div><h1 class="h1" id="dayTitle">Today</h1></div>
+        <div class="row" style="gap:6px">
+          <button type="button" class="back" id="prevDay" aria-label="Previous day"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+          <button type="button" class="back" id="nextDay" aria-label="Next day"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+        </div>
+      </div>
+      <button type="button" class="btn soft sm hidden" id="goToday" style="padding:8px">Back to today</button>
+      <div class="grid2">
+        <button type="button" class="btn primary sm" id="openWalkin">+ Walk-in</button>
+        <button type="button" class="btn line sm" id="openWeather" style="color:#8A4B08;border-color:#F0C48A">Weather cancel</button>
+        <button type="button" class="btn line sm" id="openOta">+ From booking site</button>
+        <button type="button" class="btn line sm" id="openReminders">Tomorrow's reminders</button>
+      </div>
+    </div>
+    <div id="sessions" style="padding:4px 20px 20px;display:flex;flex-direction:column;gap:12px;flex-grow:1"><span class="spin"></span></div>
+  </section>
+
+  <!-- STATS -->
+  <section id="v-stats" class="pad hidden">
+    <div class="between"><h1 class="h1">Stats</h1></div>
+    <div class="grid3" id="ranges" style="background:#fff;border-radius:12px;padding:3px;border:1px solid var(--line);gap:0">
+      <button type="button" class="chip" style="border:0;border-radius:9px" data-range="7">7 days</button>
+      <button type="button" class="chip sel" style="border-radius:9px" data-range="30">30 days</button>
+      <button type="button" class="chip" style="border:0;border-radius:9px" data-range="all">Season</button>
+    </div>
+    <div id="statsBody"><span class="spin"></span></div>
+  </section>
+
+  <!-- LINKS -->
+  <section id="v-links" class="pad hidden">
+    <div><h1 class="h1">Your links</h1><div class="small">Share a different link in each place. Every visit and booking is counted.</div></div>
+    <form id="newLinkForm" class="row" style="gap:8px">
+      <input id="newLinkName" placeholder="New link, e.g. hotel-lobby" aria-label="New link name" style="flex-grow:1;font-size:15px;padding:11px 12px;border:1px solid var(--field);border-radius:12px" maxlength="40">
+      <button class="btn primary sm" type="submit" style="width:auto;padding:11px 16px">Add</button>
+    </form>
+    <div id="linksBody"><span class="spin"></span></div>
+  </section>
+
+  <nav class="tabs hidden" id="tabs">
+    <button type="button" data-tab="day" class="on">Day</button>
+    <button type="button" data-tab="stats">Stats</button>
+    <button type="button" data-tab="links">Links</button>
+    <button type="button" id="logout">Log out</button>
+  </nav>
+</div>
+
+<div class="sheet-bg hidden" id="sheetBg"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+
+<script src="/common.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+(function () {
+  const { $, $$, api, getPass, setPass, todayVN, addDays, fmtDate, endTime, waLink, zaloNumber, toast, copy, esc } = LU;
+  const st = { date: todayVN(), day: null, school: null, tab: "day", range: "30" };
+  const L = (o, lang) => (o && (o[lang || "en"] || o.en)) || "";
+
+  // ---------- auth ----------
+  function showLogin(msg) {
+    $$("section").forEach((s) => s.classList.add("hidden")); $("#tabs").classList.add("hidden");
+    $("#v-login").classList.remove("hidden");
+    if (msg) { $("#loginErr").textContent = msg; $("#loginErr").classList.remove("hidden"); }
+  }
+  $("#loginForm").addEventListener("submit", async (e) => {
+    e.preventDefault(); setPass($("#pass").value.trim());
+    try { await api("/owner/login", { owner: true, body: {} }); $("#v-login").classList.add("hidden"); $("#tabs").classList.remove("hidden"); tab("day"); }
+    catch (ex) { setPass(""); $("#loginErr").textContent = ex.status === 401 ? "Wrong passcode" : ex.message; $("#loginErr").classList.remove("hidden"); }
+  });
+  $("#logout").addEventListener("click", () => { setPass(""); showLogin(); });
+  async function ownerApi(path, body) {
+    try { return await api(path, { owner: true, body }); }
+    catch (e) { if (e.status === 401) { setPass(""); showLogin("Please log in again"); } throw e; }
+  }
+
+  // ---------- tabs ----------
+  function tab(name) {
+    st.tab = name;
+    ["day", "stats", "links"].forEach((t) => $("#v-" + t).classList.toggle("hidden", t !== name));
+    $$("#tabs [data-tab]").forEach((b) => b.classList.toggle("on", b.dataset.tab === name));
+    window.scrollTo(0, 0);
+    if (name === "day") loadDay(); if (name === "stats") loadStats(); if (name === "links") loadLinks();
+  }
+  $$("#tabs [data-tab]").forEach((b) => b.addEventListener("click", () => tab(b.dataset.tab)));
+
+  // ---------- messages ----------
+  const REASONS = [
+    { en: "the waves are too big", vi: "sóng quá lớn", label: "Waves too big" },
+    { en: "of a storm", vi: "có bão", label: "Storm" },
+    { en: "there are no waves", vi: "không có sóng", label: "No waves" },
+    { en: "conditions aren't safe", vi: "điều kiện không an toàn", label: "Other / unsafe" },
+  ];
+  const manageLink = (b) => `${location.origin}/b/${b.id}?t=${b.token}`;
+  const first = (b) => (b.name || "").trim().split(/\s+/)[0] || "there";
+  function msg(kind, b, extra) {
+    const S = st.school, l = S.lessons.find((x) => x.id === b.lesson), vi = b.lang === "vi";
+    const date = fmtDate(b.date, b.lang, { weekday: "long", day: "numeric", month: "long" });
+    if (kind === "reminder") return vi
+      ? `Chào ${first(b)}, hẹn gặp bạn ngày mai lúc ${b.time} cho ${L(l.name, "vi")} tại ${S.name}.\nĐiểm hẹn: ${L(S.meetPoint, "vi")}.\nVui lòng xác nhận tại đây: ${manageLink(b)}`
+      : `Hi ${first(b)}, see you tomorrow at ${b.time} for your ${L(l.name)} with ${S.name}.\nMeet at: ${L(S.meetPoint)}.\nPlease confirm here: ${manageLink(b)}`;
+    if (kind === "weather") return vi
+      ? `Chào ${first(b)}, xin lỗi, ${S.name} phải hủy buổi học lúc ${b.time} ngày ${date} vì ${extra.vi}. Tiền cọc của bạn vẫn an toàn. Chọn giờ mới miễn phí hoặc yêu cầu hoàn tiền tại đây: ${manageLink(b)}`
+      : `Hi ${first(b)}, sorry, ${S.name} has cancelled your ${b.time} lesson on ${date} because ${extra.en}. Your deposit is safe. Pick a new time for free, or ask for a refund, here: ${manageLink(b)}`;
+    return vi
+      ? `Chào ${first(b)}, ${S.name} nhắn về buổi học của bạn ngày ${date} lúc ${b.time}. Xem lịch đặt: ${manageLink(b)}`
+      : `Hi ${first(b)}, this is ${S.name} about your lesson on ${date} at ${b.time}. Your booking: ${manageLink(b)}`;
+  }
+  function sendButtons(b, text) {
+    if (!b.phone) return `<span class="tiny">No phone number</span>`;
+    const wa = `<a class="btn xs ${b.channel === "zalo" ? "line" : "primary"}" target="_blank" rel="noopener" href="${esc(waLink(b.phone, text))}">WhatsApp</a>`;
+    const za = `<button type="button" class="btn xs ${b.channel === "zalo" ? "primary" : "line"}" data-zalo="${esc(zaloNumber(b.phone))}" data-text="${esc(text)}">Zalo</button>`;
+    return b.channel === "zalo" ? za + " " + wa : wa + " " + za;
+  }
+  document.addEventListener("click", async (e) => {
+    const z = e.target.closest("[data-zalo]");
+    if (!z) return;
+    const ok = await copy(z.dataset.text);
+    toast(ok ? "Message copied. Paste it into Zalo." : "Open Zalo and type your message");
+    window.open("https://zalo.me/" + z.dataset.zalo, "_blank", "noopener");
+  });
+
+  // ---------- day ----------
+  function sessionsFor(S) {
+    return S.lessons.flatMap((l) => l.times.map((t) => ({ lesson: l, time: t, sid: `${l.id}@${t}` }))).sort((a, b) => a.time.localeCompare(b.time));
+  }
+  async function loadDay() {
+    const date = st.date;
+    $("#sessions").innerHTML = '<span class="spin"></span>';
+    try {
+      const d = await ownerApi("/owner/day?date=" + date);
+      if (date !== st.date) return;
+      st.day = d; st.school = d.school; st.now = d.now; renderDay();
+    } catch (e) { if (e.status !== 401) $("#sessions").innerHTML = `<div class="note bad">${esc(e.message)}</div>`; }
+  }
+  $("#prevDay").addEventListener("click", () => { st.date = addDays(st.date, -1); loadDay(); });
+  $("#nextDay").addEventListener("click", () => { st.date = addDays(st.date, 1); loadDay(); });
+  $("#goToday").addEventListener("click", () => { st.date = todayVN(); loadDay(); });
+
+  const PAID = [["unpaid", "Unpaid"], ["claimed", "Deposit sent"], ["cash", "Cash"], ["qr", "Bank QR"], ["ota", "Paid on site"]];
+  function statusPill(b) {
+    if (b.status === "weather") return '<span class="pill wait">Weather cancelled</span>';
+    if (b.status === "refund-requested") return '<span class="pill no">Refund requested</span>';
+    if (b.status === "refunded") return '<span class="pill grey">Refunded</span>';
+    if (b.status === "cancelled") return '<span class="pill grey">Cancelled by guest</span>';
+    return b.confirmed ? '<span class="pill ok">Confirmed</span>' : '<span class="pill wait">Not confirmed</span>';
+  }
+  function renderDay() {
+    const S = st.school, d = st.day, today = todayVN();
+    $("#schoolName").textContent = S.name;
+    $("#dayTitle").textContent = (st.date === today ? "Today · " : st.date === addDays(today, 1) ? "Tomorrow · " : "") + fmtDate(st.date, "en");
+    $("#goToday").classList.toggle("hidden", st.date === today);
+    const sess = sessionsFor(S);
+    const html = sess.map((s) => {
+      const list = d.bookings.filter((b) => b.lesson === s.lesson.id && b.time === s.time).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+      const active = list.filter((b) => b.status === "booked");
+      const used = active.reduce((n, b) => n + b.surfers, 0);
+      const cap = s.lesson.exclusive ? `${active.length ? 1 : 0}/1` : `${used}/${s.lesson.capacity}`;
+      const cx = d.cancelled[s.sid];
+      const past = st.date < today || (st.date === today && s.time <= st.now.time);
+      if (!list.length && !cx) {
+        return `<div class="card" style="padding:12px 16px;gap:2px;opacity:.75"><div class="between"><div style="font-weight:700">${s.time} · ${esc(L(s.lesson.name))}</div><div class="tiny">${cap}</div></div><div class="tiny">No bookings</div></div>`;
+      }
+      const rows = list.map((b) => {
+        const att = b.attended || (past ? "came" : null);
+        const live = b.status === "booked";
+        return `<div class="gline" data-id="${b.id}">
+          <div class="between"><div><b>${esc(b.name)}</b>${b.surfers > 1 ? " ×" + b.surfers : ""} <span class="src">· ${esc(b.src)}</span></div>${statusPill(b)}</div>
+          ${b.phone ? `<div class="tiny">${esc(b.phone)} · prefers ${b.channel === "zalo" ? "Zalo" : "WhatsApp"}</div>` : ""}
+          ${live ? `<div class="mini">${[["came", "Came"], ["no", "No-show"]].map(([v, t]) => `<button type="button" class="opt ${att === v ? "sel" + (v === "no" ? " badsel" : "") : ""}" data-att="${v}">${t}</button>`).join("")}</div>
+          <div class="mini">${PAID.map(([v, t]) => `<button type="button" class="opt ${b.paid === v ? "sel" + (v === "unpaid" ? " warnsel" : "") : ""}" data-paid="${v}">${t}</button>`).join("")}</div>` : ""}
+          ${b.status === "refund-requested" ? `<button type="button" class="btn xs line" data-refunded>Mark refund sent</button>` : ""}
+          <div class="mini">${sendButtons(b, msg("contact", b))}</div>
+        </div>`;
+      }).join("");
+      return `<div class="card" style="gap:4px">
+        <div class="between"><div style="font-size:16px;font-weight:800">${s.time} · ${esc(L(s.lesson.name))}</div><div style="font-size:13px;font-weight:700;color:${used >= s.lesson.capacity ? "#8A4B08" : "var(--accent)"}">${cap}</div></div>
+        ${cx ? `<div class="note warn" style="padding:8px 10px">Cancelled for conditions (${esc(cx.reason)}). <button type="button" class="btn xs line" data-reopen="${s.sid}">Reopen</button></div>` : ""}
+        ${rows}
+      </div>`;
+    }).join("");
+    $("#sessions").innerHTML = html;
+    $$("#sessions [data-att]").forEach((b) => b.addEventListener("click", () => mark(b.closest("[data-id]").dataset.id, { attended: b.dataset.att })));
+    $$("#sessions [data-paid]").forEach((b) => b.addEventListener("click", () => mark(b.closest("[data-id]").dataset.id, { paid: b.dataset.paid })));
+    $$("#sessions [data-refunded]").forEach((b) => b.addEventListener("click", () => mark(b.closest("[data-id]").dataset.id, { status: "refunded" })));
+    $$("#sessions [data-reopen]").forEach((b) => b.addEventListener("click", async () => {
+      await ownerApi("/owner/reopen-session", { date: st.date, session: b.dataset.reopen }); toast("Session reopened. Guests who were cancelled stay cancelled."); loadDay();
+    }));
+  }
+  async function mark(id, change) {
+    try {
+      const r = await ownerApi("/owner/mark", Object.assign({ id }, change));
+      const i = st.day.bookings.findIndex((b) => b.id === id); if (i > -1) st.day.bookings[i] = r.booking;
+      renderDay();
+    } catch (e) { toast(e.message); }
+  }
+
+  // ---------- sheets ----------
+  function openSheet(html, bind) {
+    $("#sheet").innerHTML = html; $("#sheetBg").classList.remove("hidden");
+    $$("#sheet [data-close]").forEach((b) => b.addEventListener("click", closeSheet));
+    bind && bind();
+  }
+  function closeSheet() { $("#sheetBg").classList.add("hidden"); }
+  $("#sheetBg").addEventListener("click", (e) => { if (e.target.id === "sheetBg") closeSheet(); });
+  const sheetHead = (title, sub) => `<div class="between"><div><div class="h2">${title}</div>${sub ? `<div class="small">${sub}</div>` : ""}</div><button type="button" class="back" data-close aria-label="Close">✕</button></div>`;
+  function sessionOptions(onlyFuture) {
+    const S = st.school, today = todayVN();
+    return sessionsFor(S).filter((s) => !st.day.cancelled[s.sid]).map((s) => {
+      const used = st.day.bookings.filter((b) => b.lesson === s.lesson.id && b.time === s.time && b.status === "booked").reduce((n, b) => n + b.surfers, 0);
+      const left = s.lesson.exclusive ? (used ? 0 : s.lesson.capacity) : s.lesson.capacity - used;
+      return `<option value="${s.sid}" ${left <= 0 ? "disabled" : ""}>${s.time} · ${esc(L(s.lesson.name))} · ${left <= 0 ? "full" : left + " left"}</option>`;
+    }).join("");
+  }
+
+  $("#openWalkin").addEventListener("click", () => {
+    openSheet(`${sheetHead("Add walk-in", fmtDate(st.date, "en") + " · takes 10 seconds")}
+      <label class="f">Session<select id="wSess">${sessionOptions()}</select></label>
+      <div class="between"><div class="h3">Surfers</div><div class="stepper"><button type="button" data-w="-1" aria-label="Fewer">−</button><output id="wCount">1</output><button type="button" data-w="1" aria-label="More">+</button></div></div>
+      <label class="f">Name (optional)<input id="wName" placeholder="e.g. Anna" maxlength="60"></label>
+      <label class="f">WhatsApp / Zalo (optional, for weather messages)<input id="wPhone" inputmode="tel" placeholder="+84 …" maxlength="30"></label>
+      <div class="h3">Paid?</div>
+      <div class="grid3" id="wPaid"><button type="button" class="opt sel" data-v="cash">Cash</button><button type="button" class="opt" data-v="qr">Bank QR</button><button type="button" class="opt" data-v="unpaid">Not yet</button></div>
+      <div class="note bad hidden" id="wErr"></div>
+      <button type="button" class="btn primary" id="wAdd">Add walk-in</button>`, () => {
+      let n = 1, paid = "cash";
+      $$("#sheet [data-w]").forEach((b) => b.addEventListener("click", () => { n = Math.max(1, Math.min(8, n + Number(b.dataset.w))); $("#wCount").textContent = n; }));
+      $$("#wPaid .opt").forEach((b) => b.addEventListener("click", () => { paid = b.dataset.v; $$("#wPaid .opt").forEach((x) => x.classList.toggle("sel", x === b)); }));
+      $("#wAdd").addEventListener("click", async () => {
+        const [lesson, time] = $("#wSess").value.split("@");
+        try { await ownerApi("/owner/walkin", { date: st.date, lesson, time, surfers: n, name: $("#wName").value, phone: $("#wPhone").value, paid }); closeSheet(); toast("Walk-in added"); loadDay(); }
+        catch (e) { $("#wErr").textContent = e.message; $("#wErr").classList.remove("hidden"); }
+      });
+    });
+  });
+
+  $("#openOta").addEventListener("click", () => {
+    openSheet(`${sheetHead("Add a booking-site booking", "Copy in bookings from Klook, Airbnb and others so nothing gets double booked")}
+      <label class="f">Booked on<select id="oSrc"><option value="klook">Klook</option><option value="airbnb">Airbnb Experiences</option><option value="booking-com">Booking.com</option><option value="viator">Viator</option><option value="getyourguide">GetYourGuide</option><option value="facebook">Facebook message</option><option value="phone">Phone / WhatsApp</option><option value="other">Other</option></select></label>
+      <label class="f">Session<select id="oSess">${sessionOptions()}</select></label>
+      <label class="f">Surfers<input id="oN" type="number" min="1" max="8" value="1"></label>
+      <label class="f">Guest name<input id="oName" maxlength="60"></label>
+      <label class="f">Guest WhatsApp / Zalo (optional)<input id="oPhone" inputmode="tel" maxlength="30"></label>
+      <div class="note bad hidden" id="oErr"></div>
+      <button type="button" class="btn primary" id="oAdd">Add booking</button>`, () => {
+      $("#oAdd").addEventListener("click", async () => {
+        const [lesson, time] = $("#oSess").value.split("@");
+        try { await ownerApi("/owner/add-ota", { date: st.date, lesson, time, surfers: Number($("#oN").value) || 1, name: $("#oName").value, phone: $("#oPhone").value, src: $("#oSrc").value }); closeSheet(); toast("Booking added"); loadDay(); }
+        catch (e) { $("#oErr").textContent = e.message; $("#oErr").classList.remove("hidden"); }
+      });
+    });
+  });
+
+  $("#openWeather").addEventListener("click", () => {
+    const S = st.school, today = todayVN();
+    const sess = sessionsFor(S).filter((s) => !st.day.cancelled[s.sid] && !(st.date === today && s.time <= st.now.time));
+    if (!sess.length) { toast("No sessions left to cancel on this day"); return; }
+    openSheet(`${sheetHead("Cancel for conditions", fmtDate(st.date, "en"))}
+      <div class="h3" style="font-size:14px">Which sessions?</div>
+      ${sess.map((s) => { const n = st.day.bookings.filter((b) => b.lesson === s.lesson.id && b.time === s.time && b.status === "booked").reduce((a, b) => a + b.surfers, 0); return `<button type="button" class="opt slot" data-wx="${s.sid}"><span>${s.time} · ${esc(L(s.lesson.name))}</span><span class="tiny">${n} surfer${n === 1 ? "" : "s"}</span></button>`; }).join("")}
+      <div class="h3" style="font-size:14px">Reason</div>
+      <div class="mini" id="reasons">${REASONS.map((r, i) => `<button type="button" class="chip ${i === 0 ? "sel" : ""}" data-r="${i}">${r.label}</button>`).join("")}</div>
+      <div class="note warn" style="font-size:12px">Bookings from Klook, Airbnb and other sites must also be cancelled on those sites.</div>
+      <button type="button" class="btn warn" id="wxGo" disabled>Pick at least one session</button>`, () => {
+      let reason = 0;
+      const upd = () => { const n = $$("#sheet [data-wx].sel").length; const b = $("#wxGo"); b.disabled = !n; b.textContent = n ? `Cancel ${n} session${n === 1 ? "" : "s"}` : "Pick at least one session"; };
+      $$("#sheet [data-wx]").forEach((b) => b.addEventListener("click", () => { b.classList.toggle("sel"); b.classList.toggle("warnsel", b.classList.contains("sel")); upd(); }));
+      $$("#reasons [data-r]").forEach((b) => b.addEventListener("click", () => { reason = Number(b.dataset.r); $$("#reasons .chip").forEach((x) => x.classList.toggle("sel", x === b)); }));
+      $("#wxGo").addEventListener("click", async () => {
+        const sessions = $$("#sheet [data-wx].sel").map((b) => b.dataset.wx);
+        try {
+          const r = await ownerApi("/owner/cancel-session", { date: st.date, sessions, reason: REASONS[reason].label });
+          const R = REASONS[reason];
+          openSheet(`${sheetHead("Now tell your guests", r.affected.length ? "Tap each one to send. Each guest gets a link to rebook or ask for a refund." : "No guests were booked in those sessions.")}
+            ${r.affected.map((b) => `<div class="card" style="padding:12px;gap:8px"><div class="between"><b>${esc(b.name)}${b.surfers > 1 ? " ×" + b.surfers : ""}</b><span class="src">${esc(b.time)} · ${esc(b.src)}</span></div>
+              <div class="bubble">${esc(msg("weather", b, R))}</div><div class="mini">${sendButtons(b, msg("weather", b, R))}</div>
+              ${["klook", "airbnb", "booking-com", "viator", "getyourguide"].includes(b.src) ? `<div class="tiny" style="color:#7A3E06">Also cancel this on ${esc(b.src)}.</div>` : ""}</div>`).join("")}
+            <button type="button" class="btn primary" data-close>Done</button>`);
+          loadDay();
+        } catch (e) { toast(e.message); }
+      });
+    });
+  });
+
+  $("#openReminders").addEventListener("click", async () => {
+    const tomorrow = addDays(todayVN(), 1);
+    openSheet(`${sheetHead("Tomorrow's reminders", fmtDate(tomorrow, "en"))}<div id="remBody"><span class="spin"></span></div>`);
+    try {
+      const d = await ownerApi("/owner/day?date=" + tomorrow);
+      const list = d.bookings.filter((b) => b.status === "booked" && !b.walkin).sort((a, b) => a.time.localeCompare(b.time));
+      $("#remBody").innerHTML = list.length ? `<div class="small" style="margin-bottom:10px">Tap Send for each guest. When they tap the link and confirm, they show as Confirmed.</div>` + list.map((b) => `
+        <div class="card" style="padding:12px;gap:8px;margin-bottom:10px"><div class="between"><b>${b.time} · ${esc(b.name)}${b.surfers > 1 ? " ×" + b.surfers : ""}</b>${b.confirmed ? '<span class="pill ok">Confirmed</span>' : '<span class="pill wait">Not confirmed</span>'}</div>
+        ${b.phone ? `<div class="mini">${sendButtons(b, msg("reminder", b))}</div>` : '<div class="tiny">No phone number</div>'}</div>`).join("") : '<div class="small">No bookings tomorrow yet.</div>';
+    } catch (e) { $("#remBody").innerHTML = `<div class="note bad">${esc(e.message)}</div>`; }
+  });
+
+  // ---------- stats ----------
+  $$("#ranges [data-range]").forEach((b) => b.addEventListener("click", () => {
+    st.range = b.dataset.range; $$("#ranges .chip").forEach((x) => { const on = x === b; x.classList.toggle("sel", on); x.style.border = on ? "" : "0"; }); loadStats();
+  }));
+  function rangeDates() {
+    const to = addDays(todayVN(), 14);
+    if (st.range === "all") return { from: "0000-00-00", to: "9999-99-99" };
+    return { from: addDays(todayVN(), -Number(st.range)), to };
+  }
+  function bars(obj) {
+    const rows = Object.entries(obj).sort((a, b) => b[1] - a[1]);
+    if (!rows.length) return '<div class="tiny">Nothing yet</div>';
+    const max = Math.max(...rows.map((r) => r[1]));
+    return `<div class="bars">${rows.map(([k, v]) => `<span>${esc(k)}</span><div class="bar"><i style="width:${Math.max(4, (v / max) * 100)}%"></i></div><b style="text-align:right">${v}</b>`).join("")}</div>`;
+  }
+  async function loadStats() {
+    $("#statsBody").innerHTML = '<span class="spin"></span>';
+    try {
+      const { from, to } = rangeDates();
+      const d = await ownerApi(`/owner/stats?from=${from}&to=${to}`);
+      const now = d.bookings, today = todayVN();
+      const real = now.filter((b) => !["cancelled"].includes(b.status));
+      const surfers = real.reduce((n, b) => n + b.surfers, 0);
+      const past = real.filter((b) => b.status === "booked" && b.date <= today);
+      const noShows = past.filter((b) => b.attended === "no");
+      const unpaid = past.filter((b) => b.attended !== "no" && b.paid === "unpaid");
+      const refunds = now.filter((b) => b.status === "refund-requested");
+      const bySrc = {}, noBySrc = {};
+      real.forEach((b) => { bySrc[b.src] = (bySrc[b.src] || 0) + 1; });
+      noShows.forEach((b) => { noBySrc[b.src] = (noBySrc[b.src] || 0) + 1; });
+      const rate = past.length ? Math.round((noShows.length / past.length) * 100) : 0;
+      $("#statsBody").innerHTML = `
+        <div class="grid2" style="gap:10px;margin-bottom:12px">
+          <div class="tile"><div class="tiny" style="font-weight:600">Bookings</div><div class="v">${real.length} <span class="small" style="font-weight:600">· ${surfers} surfers</span></div></div>
+          <div class="tile"><div class="tiny" style="font-weight:600">No-shows</div><div class="v" style="color:var(--bad-ink)">${noShows.length} <span class="small" style="font-weight:600">· ${rate}%</span></div></div>
+          <div class="tile"><div class="tiny" style="font-weight:600">Unpaid</div><div class="v" style="color:var(--warn-ink)">${unpaid.length}</div></div>
+          <div class="tile"><div class="tiny" style="font-weight:600">Weather cancels</div><div class="v">${d.weatherCancels} <span class="small" style="font-weight:600">sessions</span></div></div>
+        </div>
+        <div class="card" style="margin-bottom:12px"><div class="h3" style="font-size:14px">Bookings by where they came from</div>${bars(bySrc)}</div>
+        <div class="card" style="margin-bottom:12px"><div class="h3" style="font-size:14px">No-shows by where they came from</div>${bars(noBySrc)}</div>
+        <div class="card"><div class="h3" style="font-size:14px">Still to collect</div>${unpaid.length ? unpaid.map((b) => `<div class="between" style="font-size:13px"><span>${esc(b.name)} · ${fmtDate(b.date, "en")} ${b.time}</span><button type="button" class="chip" data-pay="${b.id}" style="padding:6px 10px;color:var(--accent);font-weight:700">Mark paid</button></div>`).join("") : '<div class="tiny">Nothing to collect</div>'}
+          ${refunds.length ? `<div class="h3" style="font-size:14px;margin-top:8px">Refunds requested</div>` + refunds.map((b) => `<div class="tiny">${esc(b.name)} · ${fmtDate(b.date, "en")} ${b.time}</div>`).join("") : ""}</div>`;
+      $$("#statsBody [data-pay]").forEach((b) => b.addEventListener("click", async () => { await ownerApi("/owner/mark", { id: b.dataset.pay, paid: "cash" }); toast("Marked as paid"); loadStats(); }));
+    } catch (e) { if (e.status !== 401) $("#statsBody").innerHTML = `<div class="note bad">${esc(e.message)}</div>`; }
+  }
+
+  // ---------- links ----------
+  const DEFAULT_LINKS = ["instagram", "google-maps", "beach-sign", "hostel", "facebook", "whatsapp-status"];
+  function savedLinks() { try { return JSON.parse(localStorage.getItem("lu-links") || "[]"); } catch (e) { return []; } }
+  $("#newLinkForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const v = $("#newLinkName").value.toLowerCase().trim().replace(/\s+/g, "-").replace(/[^a-z0-9-]/g, "").slice(0, 40);
+    if (!v) return;
+    const list = savedLinks(); if (!list.includes(v)) list.push(v);
+    try { localStorage.setItem("lu-links", JSON.stringify(list)); } catch (e) {}
+    $("#newLinkName").value = ""; toast("Link added"); loadLinks();
+  });
+  async function loadLinks() {
+    $("#linksBody").innerHTML = '<span class="spin"></span>';
+    try {
+      const d = await ownerApi("/owner/stats?from=0000-00-00&to=9999-99-99");
+      const books = {};
+      d.bookings.filter((b) => b.status !== "cancelled").forEach((b) => { books[b.src] = (books[b.src] || 0) + 1; });
+      const names = Array.from(new Set([...DEFAULT_LINKS, ...savedLinks(), ...Object.keys(d.visits)]));
+      const rows = names.map((n) => ({ n, v: d.visits[n] || 0, b: books[n] || 0 })).sort((a, b) => b.b - a.b || b.v - a.v);
+      const best = rows.filter((r) => r.v >= 5).sort((a, b) => b.b / b.v - a.b / a.v)[0];
+      $("#linksBody").innerHTML = `
+        <div class="card" style="gap:6px;margin-bottom:12px;background:var(--accent-soft);border:0"><div class="tiny" style="font-weight:600">Your main booking link</div><div style="font-size:14px;font-weight:700;word-break:break-all">${esc(location.origin)}/</div></div>
+        <div style="display:grid;grid-template-columns:minmax(0,1fr) 50px 64px 42px;gap:6px;padding:0 14px 6px;font-size:11px;font-weight:700;color:var(--muted)"><span>Link</span><span style="text-align:right">Visits</span><span style="text-align:right">Bookings</span><span style="text-align:right">Rate</span></div>
+        ${rows.map((r) => {
+          const url = `${location.origin}/?src=${r.n}`;
+          return `<div class="card" style="padding:12px 14px;gap:8px;margin-bottom:10px${best && best.n === r.n ? ";border:1px solid var(--accent)" : ""}">
+            <div style="display:grid;grid-template-columns:minmax(0,1fr) 50px 64px 42px;gap:6px;align-items:baseline;font-size:14px"><b>${esc(r.n)}</b><span class="small" style="text-align:right">${r.v}</span><b style="text-align:right">${r.b}</b><span class="small" style="text-align:right">${r.v ? Math.round((r.b / r.v) * 100) + "%" : "–"}</span></div>
+            <div class="between"><span class="tiny" style="word-break:break-all">${esc(url)}</span><span class="row" style="gap:6px;flex-shrink:0"><button type="button" class="chip" data-copy="${esc(url)}" style="padding:6px 10px;color:var(--accent);font-weight:700;font-size:12px">Copy</button><button type="button" class="chip" data-qr="${esc(url)}" data-name="${esc(r.n)}" style="padding:6px 10px;color:var(--accent);font-weight:700;font-size:12px">QR</button></span></div>
+          </div>`;
+        }).join("")}
+        <div class="tiny" style="text-align:center">Walk-ins and bookings copied in from booking sites are counted under their own names.</div>`;
+      $$("#linksBody [data-copy]").forEach((b) => b.addEventListener("click", async () => toast((await copy(b.dataset.copy)) ? "Link copied" : b.dataset.copy)));
+      $$("#linksBody [data-qr]").forEach((b) => b.addEventListener("click", () => {
+        openSheet(`${sheetHead("QR code: " + esc(b.dataset.name), "Print it, or save the image")}<div id="qrBox" style="display:flex;justify-content:center;padding:10px;background:#fff"></div><div class="tiny" style="text-align:center;word-break:break-all">${esc(b.dataset.qr)}</div><button type="button" class="btn primary" id="qrSave">Save image</button>`, () => {
+          if (window.QRCode) new QRCode($("#qrBox"), { text: b.dataset.qr, width: 240, height: 240, correctLevel: QRCode.CorrectLevel.M });
+          else $("#qrBox").textContent = "QR library didn't load. Check your connection.";
+          $("#qrSave").addEventListener("click", () => {
+            const c = $("#qrBox canvas"); if (!c) return;
+            const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.download = `qr-${b.dataset.name}.png`; a.click();
+          });
+        });
+      }));
+    } catch (e) { if (e.status !== 401) $("#linksBody").innerHTML = `<div class="note bad">${esc(e.message)}</div>`; }
+  }
+
+  // ---------- start ----------
+  if (getPass()) {
+    api("/owner/login", { owner: true, body: {} }).then(() => { $("#tabs").classList.remove("hidden"); tab("day"); }).catch(() => { setPass(""); showLogin(); });
+  } else showLogin();
+})();
+</script>
+</body>
+</html>

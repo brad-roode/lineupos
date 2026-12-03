@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LineupOS · School sign-up</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0F5E63">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/app.css">
+<style>
+  fieldset{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+  legend{font-size:17px;font-weight:800;margin-bottom:4px;padding:0}
+  .sec{background:#fff;border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px}
+  .checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}
+  .checks label{display:flex;gap:8px;align-items:center;font-size:14px}
+  .checks input{width:18px;height:18px;accent-color:var(--accent)}
+  .lessonbox{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px}
+  .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .req{color:var(--bad)}
+  .hp{position:absolute;left:-9999px}
+</style>
+</head>
+<body>
+<div class="wrap grey">
+  <div class="hero" style="gap:8px">
+    <div style="color:#fff;font-size:21px;font-weight:800">LineupOS school sign-up</div>
+    <div style="color:#D8EEEF;font-size:14px;line-height:1.45">Fill this in with the school owner. It takes about 10 minutes. We use it to set up their booking page for the free pilot season.</div>
+  </div>
+  <form class="pad" name="school-signup" method="POST" action="/join-thanks" data-netlify="true" netlify-honeypot="bot-field" enctype="multipart/form-data">
+    <input type="hidden" name="form-name" value="school-signup">
+    <input type="hidden" name="subject" value="New LineupOS school sign-up (%{submissionId})">
+    <p class="hp"><label>Leave this empty <input name="bot-field"></label></p>
+
+    <div class="sec"><fieldset>
+      <legend>1. About this sign-up</legend>
+      <div class="two">
+        <label class="f">Your name (BA) <span class="req">*</span><input name="ba_name" required></label>
+        <label class="f">Date of visit<input name="visit_date" type="date"></label>
+      </div>
+    </fieldset></div>
+
+    <div class="sec"><fieldset>
+      <legend>2. The business</legend>
+      <label class="f">School / business name <span class="req">*</span><input name="business_name" required></label>
+      <div class="checks" role="group" aria-label="Type of business">
+        <label><input type="radio" name="business_type" value="Surf school" checked> Surf school</label>
+        <label><input type="radio" name="business_type" value="Surf camp"> Surf camp</label>
+        <label><input type="radio" name="business_type" value="Tour / activity"> Tour / activity</label>
+        <label><input type="radio" name="business_type" value="Other"> Other</label>
+      </div>
+      <label class="f">Owner name <span class="req">*</span><input name="owner_name" required></label>
+      <div class="two">
+        <label class="f">Owner WhatsApp <span class="req">*</span><input name="owner_whatsapp" inputmode="tel" required placeholder="+84 …"></label>
+        <label class="f">Owner Zalo<input name="owner_zalo" inputmode="tel" placeholder="09…"></label>
+      </div>
+      <label class="f">Owner email<input name="email" type="email"></label>
+      <label class="f">Number guests should message (if different)<input name="guest_contact_number" inputmode="tel"></label>
+      <label class="f">Meeting point for lessons <span class="req">*</span><input name="meeting_point" required placeholder="e.g. Blue flag by lifeguard tower 3, My Khe Beach"></label>
+      <label class="f">Google Maps link<input name="google_maps" type="url" placeholder="https://maps.app.goo.gl/…"></label>
+      <div class="two">
+        <label class="f">Facebook page<input name="facebook"></label>
+        <label class="f">Instagram<input name="instagram" placeholder="@…"></label>
+      </div>
+      <label class="f">Website (if any)<input name="website"></label>
+    </fieldset></div>
+
+    <div class="sec"><fieldset>
+      <legend>3. Lessons and prices</legend>
+      <div class="small">Add up to three lessons. Times can change with the tide: give the usual times and we'll adjust.</div>
+      <div class="lessonbox">
+        <div class="h3">Lesson 1 <span class="req">*</span></div>
+        <label class="f">Name<input name="lesson1_name" required placeholder="e.g. Beginner group lesson"></label>
+        <div class="two">
+          <label class="f">Length<input name="lesson1_length" placeholder="e.g. 2 hours"></label>
+          <label class="f">Price (VND)<input name="lesson1_price" inputmode="numeric" placeholder="e.g. 800,000"></label>
+        </div>
+        <div class="two">
+          <label class="f">Price is<select name="lesson1_price_per"><option>per surfer</option><option>per lesson</option></select></label>
+          <label class="f">Max surfers per session<input name="lesson1_capacity" inputmode="numeric" placeholder="e.g. 8"></label>
+        </div>
+        <label class="f">Usual start times<input name="lesson1_times" placeholder="e.g. 6:00, 8:30, 15:30"></label>
+        <label class="f">What's included<input name="lesson1_includes" placeholder="e.g. board, rash vest, photos"></label>
+      </div>
+      <div class="lessonbox">
+        <div class="h3">Lesson 2</div>
+        <label class="f">Name<input name="lesson2_name" placeholder="e.g. Private lesson"></label>
+        <div class="two">
+          <label class="f">Length<input name="lesson2_length"></label>
+          <label class="f">Price (VND)<input name="lesson2_price" inputmode="numeric"></label>
+        </div>
+        <div class="two">
+          <label class="f">Price is<select name="lesson2_price_per"><option>per surfer</option><option>per lesson</option></select></label>
+          <label class="f">Max surfers per session<input name="lesson2_capacity" inputmode="numeric"></label>
+        </div>
+        <label class="f">Usual start times<input name="lesson2_times"></label>
+        <label class="f">What's included<input name="lesson2_includes"></label>
+      </div>
+      <div class="lessonbox">
+        <div class="h3">Lesson 3</div>
+        <label class="f">Name<input name="lesson3_name" placeholder="e.g. Board rental"></label>
+        <div class="two">
+          <label class="f">Length<input name="lesson3_length"></label>
+          <label class="f">Price (VND)<input name="lesson3_price" inputmode="numeric"></label>
+        </div>
+        <div class="two">
+          <label class="f">Price is<select name="lesson3_price_per"><option>per surfer</option><option>per lesson</option></select></label>
+          <label class="f">Max surfers per session<input name="lesson3_capacity" inputmode="numeric"></label>
+        </div>
+        <label class="f">Usual start times<input name="lesson3_times"></label>
+        <label class="f">What's included<input name="lesson3_includes"></label>
+      </div>
+      <label class="f">Days open<input name="days_open" placeholder="e.g. Every day, or Mon–Sat"></label>
+      <label class="f">Season<input name="season" placeholder="e.g. October to April"></label>
+      <div class="two">
+        <label class="f">Number of coaches<input name="coach_count" inputmode="numeric"></label>
+        <label class="f">Surfers per coach<input name="surfers_per_coach" inputmode="numeric" placeholder="e.g. 4"></label>
+      </div>
+      <label class="f">Coach names (optional)<input name="coach_names"></label>
+      <label class="f">Minimum age / swimming rules<input name="rules" placeholder="e.g. 8+, must be able to swim"></label>
+    </fieldset></div>
+
+    <div class="sec"><fieldset>
+      <legend>4. Payments</legend>
+      <div class="small">LineupOS never holds money. Guests pay the school directly.</div>
+      <div class="h3" style="font-size:14px">How guests can pay</div>
+      <div class="checks">
+        <label><input type="checkbox" name="pay_options[]" value="Bank QR deposit"> Bank QR deposit</label>
+        <label><input type="checkbox" name="pay_options[]" value="Cash at the beach"> Cash at the beach</label>
+        <label><input type="checkbox" name="pay_options[]" value="Bank QR at the beach"> Bank QR at the beach</label>
+        <label><input type="checkbox" name="pay_options[]" value="PayPal"> PayPal</label>
+        <label><input type="checkbox" name="pay_options[]" value="MoMo / ZaloPay"> MoMo / ZaloPay</label>
+        <label><input type="checkbox" name="pay_options[]" value="Card"> Card</label>
+      </div>
+      <label class="f">Deposit amount<input name="deposit" placeholder="e.g. 200,000 VND per surfer, or none"></label>
+      <label class="f">Photo of the school's bank QR (VietQR)<input name="vietqr_image" type="file" accept="image/*"></label>
+      <label class="f">Bank name and account name shown on the QR<input name="bank_name" placeholder="e.g. Vietcombank · NGUYEN VAN A"></label>
+      <label class="f">How do foreign guests pay a deposit today?<textarea name="foreign_deposits" rows="2"></textarea></label>
+    </fieldset></div>
+
+    <div class="sec"><fieldset>
+      <legend>5. Cancellations and weather</legend>
+      <label class="f">Weather / conditions policy<textarea name="weather_policy" rows="2" placeholder="e.g. Free reschedule or full refund of deposit"></textarea></label>
+      <label class="f">If a guest cancels<textarea name="guest_cancel_policy" rows="2" placeholder="e.g. Free up to 24 hours before, then deposit kept"></textarea></label>
+      <label class="f">How often are lessons cancelled for weather in season?<input name="weather_frequency" placeholder="e.g. 2–3 days a month"></label>
+      <label class="f">Safety waiver text (or attach a photo)<textarea name="waiver_text" rows="2"></textarea></label>
+      <label class="f">Waiver photo (optional)<input name="waiver_image" type="file" accept="image/*,application/pdf"></label>
+    </fieldset></div>
+
+    <div class="sec"><fieldset>
+      <legend>6. How they get bookings now</legend>
+      <div class="checks">
+        <label><input type="checkbox" name="channels_now[]" value="WhatsApp"> WhatsApp</label>
+        <label><input type="checkbox" name="channels_now[]" value="Zalo"> Zalo</label>
+        <label><input type="checkbox" name="channels_now[]" value="Facebook"> Facebook</label>
+        <label><input type="checkbox" name="channels_now[]" value="Instagram"> Instagram</label>
+        <label><input type="checkbox" name="channels_now[]" value="Walk-ins"> Walk-ins</label>
+        <label><input type="checkbox" name="channels_now[]" value="Hostels / hotels"> Hostels / hotels</label>
+        <label><input type="checkbox" name="channels_now[]" value="Klook"> Klook</label>
+        <label><input type="checkbox" name="channels_now[]" value="Airbnb Experiences"> Airbnb Experiences</label>
+        <label><input type="checkbox" name="channels_now[]" value="Booking.com"> Booking.com</label>
+        <label><input type="checkbox" name="channels_now[]" value="Viator / GetYourGuide"> Viator / GetYourGuide</label>
+      </div>
+      <label class="f">Roughly how many lessons a week in peak season?<input name="weekly_lessons" placeholder="e.g. 30"></label>
+      <label class="f">How do they keep track of bookings now?<input name="tracking_now" placeholder="e.g. notebook, WhatsApp chats, spreadsheet"></label>
+      <label class="f">Biggest booking headache right now<textarea name="pain" rows="3" placeholder="In the owner's words"></textarea></label>
+      <label class="f">Places they'd put a booking link or QR (we make one for each)<input name="link_places" placeholder="e.g. Instagram bio, beach sign, Hostel X front desk"></label>
+    </fieldset></div>
+
+    <div class="sec"><fieldset>
+      <legend>7. Branding</legend>
+      <label class="f">Logo<input name="logo" type="file" accept="image/*"></label>
+      <label class="f">A good photo for the booking page<input name="photo" type="file" accept="image/*"></label>
+      <div class="tiny">Keep uploads small: everything in one form must be under 8 MB in total.</div>
+      <div class="h3" style="font-size:14px">Languages on the booking page</div>
+      <div class="checks">
+        <label><input type="checkbox" name="languages[]" value="English" checked> English</label>
+        <label><input type="checkbox" name="languages[]" value="Vietnamese" checked> Vietnamese</label>
+        <label><input type="checkbox" name="languages[]" value="Korean"> Korean</label>
+        <label><input type="checkbox" name="languages[]" value="Russian"> Russian</label>
+      </div>
+    </fieldset></div>
+
+    <div class="sec"><fieldset>
+      <legend>8. Pilot agreement</legend>
+      <div class="small" style="line-height:1.5">The pilot is free for one season. LineupOS sets up the booking page and supports the school. We store guests' names and phone numbers only to run bookings, and never sell them. Either side can stop at any time. A short written agreement will follow.</div>
+      <label class="check"><input type="checkbox" name="agree_pilot" value="yes" required><span>The owner agrees to join the free pilot on these terms. <span class="req">*</span></span></label>
+      <label class="check"><input type="checkbox" name="agree_contact" value="yes"><span>The owner is happy to give feedback once a week during the pilot.</span></label>
+      <label class="f">Best time for set-up (30–45 minutes)<input name="setup_time" placeholder="e.g. Tuesday after 2pm"></label>
+      <label class="f">Anything else<textarea name="notes" rows="3"></textarea></label>
+    </fieldset></div>
+
+    <button class="btn primary" type="submit">Send sign-up</button>
+    <div class="tiny" style="text-align:center">Sent securely to the LineupOS team.</div>
+  </form>
+</div>
+</body>
+</html>
