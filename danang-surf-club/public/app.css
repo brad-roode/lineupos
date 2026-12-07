@@ -35,15 +35,16 @@ a{color:var(--accent)}
 .btn{display:block;width:100%;text-align:center;border:0;border-radius:var(--r);padding:14px;font-weight:700;font-size:16px;cursor:pointer;text-decoration:none;line-height:1.2}
 .btn.primary{background:var(--accent);color:#fff}
 .btn.primary:hover{background:var(--accent-dark)}
-.btn.yellow{background:var(--yellow);color:var(--ink);box-shadow:0 2px 0 var(--ink)}
+.btn.yellow{background:var(--yellow);color:var(--ink);border:2px solid var(--ink);padding:12px}
+.btn.yellow.sm{padding:9px}
 .btn.yellow:hover{filter:brightness(.97)}
 .btn.soft{background:var(--white);color:var(--accent);border:1.5px solid var(--accent)}
 .btn.line{background:var(--white);color:var(--accent);border:1.5px solid var(--accent)}
-.btn.warn{background:var(--yellow);color:var(--ink);box-shadow:0 2px 0 var(--ink)}
+.btn.warn{background:var(--yellow);color:var(--ink);border:2px solid var(--ink);padding:12px}
 .btn.dark{background:var(--ink);color:#fff}
 .btn.sm{font-size:14px;padding:11px}
 .btn.xs{font-size:13px;padding:8px 10px;width:auto;display:inline-block}
-.btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.btn:disabled{opacity:.45;cursor:not-allowed}
 .opt{border:1.5px solid var(--line);background:var(--white);border-radius:var(--r);padding:12px 14px;cursor:pointer;font-weight:600;font-size:14px;text-align:center}
 .opt.sel{border:2px solid var(--ink);background:var(--yellow);color:var(--ink);padding:11px 13px;font-weight:700}
 .opt.sel.warnsel{border-color:var(--ink);background:var(--yellow);color:var(--ink)}
