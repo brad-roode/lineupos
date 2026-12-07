@@ -4,6 +4,8 @@ window.I18N = {
   en: {
     testbar: "Test site · sample school, prices and times · no real lessons",
     choose: "Choose a lesson",
+    bookTitle: "Book a lesson",
+    bookTag: "No account needed · Pay at the beach",
     perSurfer: "per surfer",
     perLesson: "per lesson",
     seeTimes: "See times",
@@ -83,6 +85,8 @@ window.I18N = {
   vi: {
     testbar: "Trang thử nghiệm · trường, giá và giờ là mẫu · không có lớp học thật",
     choose: "Chọn lớp học",
+    bookTitle: "Đặt buổi học",
+    bookTag: "Không cần tài khoản · Trả tại bãi biển",
     perSurfer: "mỗi người",
     perLesson: "mỗi buổi",
     seeTimes: "Xem giờ",

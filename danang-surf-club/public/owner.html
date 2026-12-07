@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Owner · Da Nang Surf Club</title>
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#12202B">
+<meta name="theme-color" content="#22364A">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Surf Club">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/app.css">
 </head>
 <body>
@@ -34,7 +34,7 @@
   <section id="v-day" class="hidden" style="display:flex;flex-direction:column;flex-grow:1">
     <div style="padding:16px 20px 8px;display:flex;flex-direction:column;gap:12px">
       <div class="between">
-        <div><div class="small" id="schoolName">Da Nang Surf Club</div><h1 class="h1" id="dayTitle">Today</h1></div>
+        <div><div style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)" id="schoolName">Da Nang Surf Club · owner</div><h1 class="h1" id="dayTitle">Today</h1></div>
         <div class="row" style="gap:6px">
           <button type="button" class="back" id="prevDay" aria-label="Previous day"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
           <button type="button" class="back" id="nextDay" aria-label="Next day"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
@@ -42,8 +42,8 @@
       </div>
       <button type="button" class="btn soft sm hidden" id="goToday" style="padding:8px">Back to today</button>
       <div class="grid2">
-        <button type="button" class="btn primary sm" id="openWalkin">+ Walk-in</button>
-        <button type="button" class="btn line sm" id="openWeather" style="color:#8A4B08;border-color:#F0C48A">Weather cancel</button>
+        <button type="button" class="btn line sm" id="openWalkin">+ Walk-in</button>
+        <button type="button" class="btn yellow sm" id="openWeather">Weather cancel</button>
         <button type="button" class="btn line sm" id="openOta">+ From booking site</button>
         <button type="button" class="btn line sm" id="openReminders">Tomorrow's reminders</button>
       </div>
@@ -192,7 +192,7 @@
       const cx = d.cancelled[s.sid];
       const past = st.date < today || (st.date === today && s.time <= st.now.time);
       if (!list.length && !cx) {
-        return `<div class="card" style="padding:12px 16px;gap:2px;opacity:.75"><div class="between"><div style="font-weight:700">${s.time} · ${esc(L(s.lesson.name))}</div><div class="tiny">${cap}</div></div><div class="tiny">No bookings</div></div>`;
+        return `<div class="card" style="padding:12px 14px;gap:2px"><div class="between"><div class="row" style="gap:10px;align-items:baseline"><span class="bb" style="font-size:26px;line-height:1;color:var(--accent)">${s.time}</span><span style="font-size:14px;font-weight:600">${esc(L(s.lesson.name))}</span></div><div class="row" style="gap:6px;align-items:baseline"><span class="bb" style="font-size:22px;line-height:1;color:var(--muted)">${cap}</span><span class="tiny">no bookings</span></div></div></div>`;
       }
       const rows = list.map((b) => {
         const att = b.attended || (past ? "came" : null);
@@ -206,9 +206,9 @@
           <div class="mini">${sendButtons(b, msg("contact", b))}</div>
         </div>`;
       }).join("");
-      return `<div class="card" style="gap:4px">
-        <div class="between"><div style="font-size:16px;font-weight:800">${s.time} · ${esc(L(s.lesson.name))}</div><div style="font-size:13px;font-weight:700;color:${used >= s.lesson.capacity ? "#8A4B08" : "var(--accent)"}">${cap}</div></div>
-        ${cx ? `<div class="note warn" style="padding:8px 10px">Cancelled for conditions (${esc(cx.reason)}). <button type="button" class="btn xs line" data-reopen="${s.sid}">Reopen</button></div>` : ""}
+      return `<div class="card" style="gap:4px${cx ? ";border-left-color:var(--bad)" : ""}">
+        <div class="between"><div class="row" style="gap:10px;align-items:baseline"><span class="bb" style="font-size:26px;line-height:1;color:var(--accent)">${s.time}</span><span style="font-size:14px;font-weight:600">${esc(L(s.lesson.name))}</span></div><div class="row" style="gap:6px;align-items:baseline"><span class="bb" style="font-size:22px;line-height:1;color:${used >= s.lesson.capacity ? "var(--bad)" : "var(--accent)"}">${cap}</span><span class="tiny">booked</span></div></div>
+        ${cx ? `<div class="between" style="margin:4px 0"><span class="pill no">Cancelled · ${esc(cx.reason)}</span><button type="button" class="btn xs line" data-reopen="${s.sid}">Reopen</button></div>` : ""}
         ${rows}
       </div>`;
     }).join("");

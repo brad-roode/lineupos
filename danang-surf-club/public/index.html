@@ -6,10 +6,10 @@
 <title>Da Nang Surf Club · Book a lesson</title>
 <meta name="description" content="Book a surf lesson with Da Nang Surf Club (test site).">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#0F5E63">
+<meta name="theme-color" content="#22364A">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/app.css">
 </head>
 <body>
@@ -19,19 +19,29 @@
   <!-- STEP: lessons -->
   <section id="s-home">
     <div class="hero">
-      <div style="display:flex;justify-content:flex-end">
-        <div class="lang"><button type="button" data-lang="en" class="on">EN</button><button type="button" data-lang="vi">VI</button></div>
-      </div>
       <div class="row">
         <div class="logo" aria-hidden="true" id="logo">DN</div>
-        <div>
-          <div style="color:#fff;font-size:21px;font-weight:800" id="schoolName">Da Nang Surf Club</div>
-          <div style="color:#D8EEEF;font-size:13px" id="schoolArea"></div>
+        <div style="flex-grow:1">
+          <div class="bb name" id="schoolName">Da Nang Surf Club</div>
+          <div class="area" id="schoolArea"></div>
         </div>
+        <div class="lang"><button type="button" data-lang="en" class="on">EN</button><button type="button" data-lang="vi">VI</button></div>
+      </div>
+    </div>
+    <div class="band">
+      <svg aria-hidden="true" viewBox="0 0 390 160" preserveAspectRatio="none" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".55">
+        <path d="M-10 110c40-30 70-30 110 0s70 30 110 0 70-30 110 0 50 20 80 0"/>
+        <path d="M-10 135c40-30 70-30 110 0s70 30 110 0 70-30 110 0 50 20 80 0"/>
+        <path d="M-10 85c40-30 70-30 110 0s70 30 110 0 70-30 110 0 50 20 80 0" opacity=".5"/>
+      </svg>
+      <div class="fade"></div>
+      <div class="text">
+        <h1 class="bb title" data-t="bookTitle">Book a lesson</h1>
+        <div class="tag"><span data-t="bookTag">No account needed · Pay at the beach</span></div>
       </div>
     </div>
     <div class="pad">
-      <h1 class="h3" data-t="choose">Choose a lesson</h1>
+      <h2 class="h3 rule" data-t="choose">Choose a lesson</h2>
       <div id="lessons" style="display:flex;flex-direction:column;gap:12px"><span class="spin"></span></div>
       <div class="card" style="background:var(--surface);border:0">
         <div style="font-size:14px;font-weight:600" data-t="questions">Questions? We reply fast.</div>
@@ -70,7 +80,7 @@
     <form class="pad" id="detailsForm" novalidate>
       <div class="row">
         <button type="button" class="back" data-back="time" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
-        <h2 class="h2" data-t="yourDetails">Your details</h2>
+        <h2 class="h2 rule" data-t="yourDetails">Your details</h2>
       </div>
       <div class="card" style="background:var(--surface);border:0;gap:4px">
         <div class="h3" id="sumLesson"></div>
@@ -100,7 +110,7 @@
         <div class="between" style="font-size:14px" id="depRow"><span class="small" style="font-size:14px" data-t="depositNow">Deposit now</span><b id="depAmt"></b></div>
         <div class="between" style="font-size:14px"><span class="small" style="font-size:14px" data-t="atBeach">At the beach</span><b id="balAmt"></b></div>
         <div class="note bad hidden" id="bookErr"></div>
-        <button type="submit" class="btn primary" id="bookBtn"></button>
+        <button type="submit" class="btn yellow" id="bookBtn"></button>
       </div>
     </form>
   </section>
@@ -108,7 +118,7 @@
   <!-- STEP: QR -->
   <section id="s-qr" class="hidden">
     <div class="pad">
-      <h2 class="h2" data-t="payDeposit">Pay your deposit</h2>
+      <h2 class="h2 rule" data-t="payDeposit">Pay your deposit</h2>
       <div class="qr" role="img" aria-label="Sample QR code, not a real payment code"><svg id="qrSvg" viewBox="0 0 29 29" width="100%" height="100%" shape-rendering="crispEdges"></svg></div>
       <div class="tiny" style="text-align:center" data-t="qrSample"></div>
       <div class="card" style="gap:8px">
@@ -123,13 +133,12 @@
 
   <!-- STEP: confirmed -->
   <section id="s-done" class="hidden">
-    <div class="pad" style="padding-top:28px">
-      <div style="display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center">
-        <div style="width:64px;height:64px;border-radius:999px;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
-        <h2 class="h1" id="doneTitle"></h2>
-        <div class="small" id="doneWhen"></div>
-        <div id="donePay"></div>
-      </div>
+    <div class="yellowblock">
+      <h2 class="h1" id="doneTitle"></h2>
+      <div style="font-size:14px;font-weight:600" id="doneWhen"></div>
+      <div id="donePay"></div>
+    </div>
+    <div class="pad">
       <div class="card" style="background:var(--surface);border:0;gap:8px">
         <div class="small" style="color:var(--ink);font-weight:600" data-t="saveLink"></div>
         <div class="bubble" id="manageLink" style="word-break:break-all"></div>
@@ -137,7 +146,7 @@
       </div>
       <div class="card" style="gap:6px"><div class="tiny" style="font-weight:600" data-t="meet">Meeting point</div><div style="font-size:14px" id="meetPoint"></div></div>
       <div style="display:flex;flex-direction:column;gap:12px">
-        <div class="h3" data-t="whatNext">What happens next</div>
+        <div class="h3 rule" data-t="whatNext">What happens next</div>
         <div class="row" style="align-items:flex-start"><div class="num">1</div><div style="font-size:14px" data-t="next1"></div></div>
         <div class="row" style="align-items:flex-start"><div class="num">2</div><div style="font-size:14px" data-t="next2"></div></div>
         <div class="row" style="align-items:flex-start"><div class="num">3</div><div style="font-size:14px" data-t="next3"></div></div>
@@ -191,9 +200,9 @@
       <div class="card">
         <div class="between" style="align-items:flex-start">
           <div><div style="font-size:16px;font-weight:700">${esc(L(l.name))}</div><div class="small">${esc(L(l.desc))}</div></div>
-          <div class="h3" style="white-space:nowrap;text-align:right">${money(l.price)}<div class="tiny">${l.perSurfer ? T("perSurfer") : T("perLesson")}</div></div>
+          <div style="white-space:nowrap;text-align:right"><div class="price">${money(l.price)}</div><div class="tiny">${l.perSurfer ? T("perSurfer") : T("perLesson")}</div></div>
         </div>
-        <button type="button" class="btn ${i === 0 ? "primary" : "soft"} sm" data-lesson="${l.id}">${T("seeTimes")}</button>
+        <button type="button" class="btn ${i === 0 ? "primary" : "soft"}" data-lesson="${l.id}">${T("seeTimes")}</button>
       </div>`).join("");
     $$("[data-lesson]").forEach((b) => b.addEventListener("click", () => {
       st.lesson = b.dataset.lesson; st.time = null; st.surfers = 1;
