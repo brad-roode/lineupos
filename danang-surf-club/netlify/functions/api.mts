@@ -2,6 +2,7 @@ import { getStore } from "@netlify/blobs";
 import type { Config, Context } from "@netlify/functions";
 import { SCHOOL } from "../../shared/school.mjs";
 import { sendConfirmation, sendWeatherCancel } from "./email.mts";
+import { runReminders } from "./reminders.mts";
 
 /*
   LineupOS API for one school (Da Nang Surf Club test site).
@@ -327,6 +328,11 @@ export default async (req: Request, _context: Context) => {
         if (!isDate(date)) return bad("Bad date");
         await store().delete(`cx/${date}/${sid}`);
         return json({ ok: true });
+      }
+
+      if (path === "/owner/send-reminders" && method === "POST") {
+        // Same job as the 18:00 scheduled run, started by hand from the dashboard.
+        return json(await runReminders(url.origin));
       }
 
       if (path === "/owner/stats" && method === "GET") {

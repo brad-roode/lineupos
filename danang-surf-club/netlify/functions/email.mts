@@ -78,3 +78,25 @@ export async function sendWeatherCancel(school: any, b: any, reason: string, man
   await send(b.email, vi ? `Hủy vì điều kiện: ${when}` : `Lesson cancelled (conditions): ${when}`,
     wrap(school, vi ? "Buổi học bị hủy" : "Your lesson is cancelled", body, manageUrl, vi ? "Chọn giờ khác hoặc hoàn tiền" : "Rebook or request a refund"));
 }
+
+export async function sendReminder(school: any, b: any, manageUrl: string) {
+  if (!b.email) return;
+  const vi = b.lang === "vi";
+  const lesson = school.lessons.find((l: any) => l.id === b.lesson);
+  const when = `${fmtDate(b.date, b.lang)} · ${b.time}`;
+  const first = String(b.name || "").split(/\s+/)[0];
+  const rows = [
+    [vi ? "Buổi học" : "Lesson", L(lesson?.name, b.lang)],
+    [vi ? "Thời gian" : "When", when],
+    [vi ? "Điểm hẹn" : "Meet at", L(school.meetPoint, b.lang)],
+  ].map(([k, v]) => `<tr><td style="padding:6px 0;color:#5d7079;font-size:14px;width:38%">${esc(k)}</td><td style="padding:6px 0;font-size:14px;font-weight:600">${esc(v)}</td></tr>`).join("");
+  const ask = b.confirmed
+    ? (vi ? "Hẹn gặp bạn ngày mai. Nếu có thay đổi, dùng đường dẫn bên dưới." : "See you tomorrow. If anything changes, use the link below.")
+    : (vi ? "Bạn sẽ đến chứ? Nhấn nút bên dưới để xác nhận, hoặc hủy nếu không đến được." : "Will you be there? Tap the button to confirm, or cancel if you can't make it.");
+  const body = `<p style="font-size:15px">${vi ? `Chào ${esc(first)}, nhắc bạn buổi học ngày mai.` : `Hi ${esc(first)}, a reminder about your lesson tomorrow.`}</p>
+<table style="border-collapse:collapse;width:100%">${rows}</table>
+<p style="font-size:14px;font-weight:600;margin-top:14px">${ask}</p>`;
+  await send(b.email, vi ? `Ngày mai: ${L(lesson?.name, "vi")} ${b.time}` : `Tomorrow: ${L(lesson?.name, "en")} ${b.time}`,
+    wrap(school, vi ? "Nhắc lịch ngày mai" : "Your lesson is tomorrow", body, manageUrl,
+      b.confirmed ? (vi ? "Xem đặt chỗ" : "View my booking") : (vi ? "Có, tôi sẽ đến" : "Yes, I'll be there")));
+}

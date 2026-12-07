@@ -328,9 +328,17 @@
     try {
       const d = await ownerApi("/owner/day?date=" + tomorrow);
       const list = d.bookings.filter((b) => b.status === "booked" && !b.walkin).sort((a, b) => a.time.localeCompare(b.time));
-      $("#remBody").innerHTML = list.length ? `<div class="small" style="margin-bottom:10px">Tap Send for each guest. When they tap the link and confirm, they show as Confirmed.</div>` + list.map((b) => `
-        <div class="card" style="padding:12px;gap:8px;margin-bottom:10px"><div class="between"><b>${b.time} · ${esc(b.name)}${b.surfers > 1 ? " ×" + b.surfers : ""}</b>${b.confirmed ? '<span class="pill ok">Confirmed</span>' : '<span class="pill wait">Not confirmed</span>'}</div>
+      const waiting = list.filter((b) => b.email && !b.remindedAt).length;
+      $("#remBody").innerHTML = list.length ? `<div class="small" style="margin-bottom:10px">Emails go out by themselves at 6 pm. Tap Send to also message a guest on WhatsApp or Zalo; once they confirm, they show as Confirmed.</div>
+        ${waiting ? `<button type="button" class="btn line sm" id="remNow" style="margin-bottom:10px">Email ${waiting} guest${waiting === 1 ? "" : "s"} now</button>` : ""}` + list.map((b) => `
+        <div class="card" style="padding:12px;gap:8px;margin-bottom:10px"><div class="between"><b>${b.time} · ${esc(b.name)}${b.surfers > 1 ? " ×" + b.surfers : ""}</b><span>${b.remindedAt ? '<span class="pill grey">Emailed</span> ' : (b.email ? "" : '<span class="pill grey">No email</span> ')}${b.confirmed ? '<span class="pill ok">Confirmed</span>' : '<span class="pill wait">Not confirmed</span>'}</span></div>
         ${b.phone ? `<div class="mini">${sendButtons(b, msg("reminder", b))}</div>` : '<div class="tiny">No phone number</div>'}</div>`).join("") : '<div class="small">No bookings tomorrow yet.</div>';
+      const now = $("#remNow");
+      if (now) now.addEventListener("click", async () => {
+        now.disabled = true; now.textContent = "Sending…";
+        try { const r = await ownerApi("/owner/send-reminders", {}); toast(`Emailed ${r.sent} guest${r.sent === 1 ? "" : "s"}`); $("#openReminders").click(); }
+        catch (e) { toast(e.message); now.disabled = false; }
+      });
     } catch (e) { $("#remBody").innerHTML = `<div class="note bad">${esc(e.message)}</div>`; }
   });
 
