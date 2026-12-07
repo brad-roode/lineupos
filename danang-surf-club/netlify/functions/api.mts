@@ -1,6 +1,7 @@
 import { getStore } from "@netlify/blobs";
 import type { Config, Context } from "@netlify/functions";
 import { SCHOOL } from "../../shared/school.mjs";
+import { sendConfirmation, sendWeatherCancel } from "./email.mts";
 
 /*
   LineupOS API for one school (Da Nang Surf Club test site).
@@ -33,6 +34,8 @@ const rid = (n = 10) => {
 const isDate = (s: unknown): s is string => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s);
 const clean = (s: unknown, max = 80) => String(s ?? "").replace(/[<>]/g, "").trim().slice(0, max);
 const cleanSrc = (s: unknown) => clean(s, 40).toLowerCase().replace(/[^a-z0-9-]/g, "") || "";
+const cleanEmail = (s: unknown) => { const e = clean(s, 80).toLowerCase(); return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) ? e : ""; };
+const manageUrl = (req: Request, b: any) => `${new URL(req.url).origin}/b/${b.id}?t=${b.token}`;
 
 function nowVN() {
   const parts = Object.fromEntries(
@@ -169,15 +172,16 @@ export default async (req: Request, _context: Context) => {
     if (path === "/book" && method === "POST") {
       const lesson = clean(body.lesson, 20), time = clean(body.time, 5), date = clean(body.date, 10);
       const surfers = Number(body.surfers) || 0;
-      const name = clean(body.name, 60), phone = clean(body.phone, 30);
+      const name = clean(body.name, 60), phone = clean(body.phone, 30), email = cleanEmail(body.email);
       if (!name) return bad("Please add your name");
       if (phone.replace(/\D/g, "").length < 8) return bad("Please add a WhatsApp or Zalo number");
+      if (!email) return bad("Please add a valid email so we can send your booking link");
       if (!body.waiver) return bad("Please tick the swim and waiver box");
       const pay = body.pay === "beach" ? "beach" : "qr";
       const problem = await checkSpace(date, lesson, time, surfers);
       if (problem) return bad(problem, 409);
       const b = {
-        id: rid(10), token: rid(16), lesson, time, date, surfers, name, phone,
+        id: rid(10), token: rid(16), lesson, time, date, surfers, name, phone, email,
         channel: body.channel === "zalo" ? "zalo" : "whatsapp",
         lang: body.lang === "vi" ? "vi" : "en",
         pay, paid: pay === "qr" ? "claimed" : "unpaid",
@@ -186,6 +190,7 @@ export default async (req: Request, _context: Context) => {
         createdAt: new Date().toISOString(), history: [] as any[],
       };
       await saveBooking(b);
+      await sendConfirmation(SCHOOL, b, manageUrl(req, b));
       return json({ id: b.id, token: b.token });
     }
 
@@ -313,6 +318,7 @@ export default async (req: Request, _context: Context) => {
             affected.push(b);
           }
         }
+        await Promise.all(affected.map((b) => sendWeatherCancel(SCHOOL, b, reason, manageUrl(req, b))));
         return json({ affected });
       }
 

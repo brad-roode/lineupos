@@ -78,6 +78,7 @@
       </div>
       <label class="f"><span data-t="fullName">Full name</span><input id="name" autocomplete="name" required maxlength="60"></label>
       <label class="f"><span data-t="phone">WhatsApp or Zalo number</span><input id="phone" inputmode="tel" autocomplete="tel" required maxlength="30" placeholder="+61 412 345 678"><span class="tiny" style="font-weight:400" data-t="phoneHint"></span></label>
+      <label class="f"><span data-t="email">Email</span><input id="email" type="email" inputmode="email" autocomplete="email" required maxlength="80" placeholder="you@example.com"><span class="tiny" style="font-weight:400" data-t="emailHint"></span></label>
       <div style="display:flex;flex-direction:column;gap:8px">
         <div class="small" style="font-weight:600;color:var(--ink)" data-t="useApp">We'll message you on</div>
         <div class="grid2" id="channelOpts">
@@ -295,7 +296,7 @@
     try {
       const r = await api("/book", { body: {
         lesson: st.lesson, date: st.date, time: st.time, surfers: st.surfers,
-        name: $("#name").value, phone: $("#phone").value, waiver: $("#waiver").checked,
+        name: $("#name").value, phone: $("#phone").value, email: $("#email").value, waiver: $("#waiver").checked,
         pay: st.pay, channel: st.channel, lang: st.lang, src,
       } });
       st.booking = r;
