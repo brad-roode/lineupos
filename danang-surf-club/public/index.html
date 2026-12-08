@@ -345,7 +345,7 @@
     S = c.school;
     $("#schoolName").textContent = S.name;
     $("#logo").textContent = S.initials;
-    document.title = S.name + " · Book a lesson"; document.body.classList.toggle("is-test", !!S.test);
+    document.title = S.name + " · Book a lesson"; LU.applyBrand(S); document.body.classList.toggle("is-test", !!S.test);
     $("#waContact").href = "https://wa.me/" + S.whatsapp;
     $("#zaloContact").href = "https://zalo.me/" + S.zalo;
     sampleQR($("#qrSvg"));

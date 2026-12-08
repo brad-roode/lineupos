@@ -32,5 +32,6 @@ The folder keeps its old name so Netlify's settings don't need changing, but it 
 1. Copy `shared/schools/faff-lords.mjs` to `shared/schools/<id>.mjs` and fill it in from the sign-up form. Give it its own `id`, `store` and `passcodeEnv`.
 2. List it in `shared/schools.mjs`.
 3. Add its passcode env var in Netlify.
-4. Set `test: false` only when it is ready for real guests.
+4. Add its look (optional): `brand` colours (main, highlight, text, background as HEX codes), plus `logo` and `cover` image paths. Put the image files in `public/schools/<id>/`. Leave any of these out and the school keeps the standard LineupOS look.
+5. Set `test: false` only when it is ready for real guests.
 

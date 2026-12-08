@@ -437,7 +437,7 @@
   // Show which school this dashboard is for, even before logging in
   api("/config").then((c) => {
     $("#loginSchool").textContent = c.school.name;
-    document.title = "Owner · " + c.school.name; document.body.classList.toggle("is-test", !!c.school.test);
+    document.title = "Owner · " + c.school.name; LU.applyBrand(c.school); document.body.classList.toggle("is-test", !!c.school.test);
   }).catch((e) => { $("#loginSchool").textContent = e.status === 404 ? "School not found. Check the address." : ""; });
   if (getPass()) {
     api("/owner/login", { owner: true, body: {} }).then(() => { $("#tabs").classList.remove("hidden"); tab("day"); }).catch(() => { setPass(""); showLogin(); });

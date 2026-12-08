@@ -2,7 +2,7 @@
   --ink:#141A20; --muted:#5B6B78; --line:#D7E0E6; --field:#C9D6E0;
   --surface:#F4F7F9; --white:#FFFFFF;
   --accent:#22364A; --accent-dark:#172737; --accent-soft:#DCEEF4;
-  --yellow:#F2F02A;
+  --yellow:#F2F02A; --on-yellow:#141A20;
   --warn:#B45309; --warn-ink:#7A3E06; --warn-soft:#FFF4E5;
   --bad:#C8381E; --bad-ink:#8A2414; --bad-soft:#FBEAE6;
   --good:#1F7A4D; --good-soft:#E4F3EA;
@@ -35,19 +35,19 @@ a{color:var(--accent)}
 .btn{display:block;width:100%;text-align:center;border:0;border-radius:var(--r);padding:14px;font-weight:700;font-size:16px;cursor:pointer;text-decoration:none;line-height:1.2}
 .btn.primary{background:var(--accent);color:#fff}
 .btn.primary:hover{background:var(--accent-dark)}
-.btn.yellow{background:var(--yellow);color:var(--ink);border:2px solid var(--ink);padding:12px}
+.btn.yellow{background:var(--yellow);color:var(--on-yellow);border:2px solid var(--ink);padding:12px}
 .btn.yellow.sm{padding:9px}
 .btn.yellow:hover{filter:brightness(.97)}
 .btn.soft{background:var(--white);color:var(--accent);border:1.5px solid var(--accent)}
 .btn.line{background:var(--white);color:var(--accent);border:1.5px solid var(--accent)}
-.btn.warn{background:var(--yellow);color:var(--ink);border:2px solid var(--ink);padding:12px}
+.btn.warn{background:var(--yellow);color:var(--on-yellow);border:2px solid var(--ink);padding:12px}
 .btn.dark{background:var(--ink);color:#fff}
 .btn.sm{font-size:14px;padding:11px}
 .btn.xs{font-size:13px;padding:8px 10px;width:auto;display:inline-block}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .opt{border:1.5px solid var(--line);background:var(--white);border-radius:var(--r);padding:12px 14px;cursor:pointer;font-weight:600;font-size:14px;text-align:center}
-.opt.sel{border:2px solid var(--ink);background:var(--yellow);color:var(--ink);padding:11px 13px;font-weight:700}
-.opt.sel.warnsel{border-color:var(--ink);background:var(--yellow);color:var(--ink)}
+.opt.sel{border:2px solid var(--ink);background:var(--yellow);color:var(--on-yellow);padding:11px 13px;font-weight:700}
+.opt.sel.warnsel{border-color:var(--ink);background:var(--yellow);color:var(--on-yellow)}
 .opt.sel.badsel{border-color:var(--bad);background:var(--bad-soft);color:var(--bad-ink)}
 .opt:disabled{background:#F7F9FA;color:var(--muted);cursor:not-allowed}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -88,12 +88,14 @@ label.check input{width:20px;height:20px;margin:0;accent-color:var(--accent);fle
 .logo img{width:100%;height:100%;object-fit:cover}
 .band{position:relative;height:160px;background:linear-gradient(180deg,#7FB3C8 0%,#3E7F9C 100%);overflow:hidden}
 .band svg{position:absolute;inset:0;width:100%;height:100%}
-.band .fade{position:absolute;left:0;right:0;bottom:0;height:90px;background:linear-gradient(180deg,rgba(34,54,74,0) 0%,rgba(34,54,74,.85) 100%)}
+.band .fade{position:absolute;left:0;right:0;bottom:0;height:90px;background:linear-gradient(180deg,rgba(34,54,74,0) 0%,rgba(34,54,74,.85) 100%);background:linear-gradient(180deg,transparent 0%,color-mix(in srgb,var(--accent) 85%,transparent) 100%)}
+.band.has-cover{background-size:cover;background-position:center 62%}
+.band.has-cover svg{display:none}
 .band .text{position:absolute;left:20px;right:20px;bottom:14px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
 .band .title{color:#fff;font-size:50px;line-height:.9;margin:0}
-.tag{display:inline-block;background:var(--yellow);color:var(--ink);font-weight:700;font-size:12px;padding:4px 10px;transform:skewX(-8deg)}
+.tag{display:inline-block;background:var(--yellow);color:var(--on-yellow);font-weight:700;font-size:12px;padding:4px 10px;transform:skewX(-8deg)}
 .tag span{display:inline-block;transform:skewX(8deg)}
-.yellowblock{background:var(--yellow);color:var(--ink);padding:26px 20px 22px;display:flex;flex-direction:column;gap:8px}
+.yellowblock{background:var(--yellow);color:var(--on-yellow);padding:26px 20px 22px;display:flex;flex-direction:column;gap:8px}
 .yellowblock .h1{color:var(--ink);font-size:52px;line-height:.9}
 .num{width:28px;height:28px;border-radius:4px;background:var(--accent);color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .bubble{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;font-size:13px;line-height:1.5;white-space:pre-line}

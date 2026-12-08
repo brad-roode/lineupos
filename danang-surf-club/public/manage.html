@@ -60,7 +60,7 @@
     $$("[data-lang]").forEach((x) => x.classList.toggle("on", x.dataset.lang === st.lang));
     if (!st.data) return;
     const { booking: b, school: S } = st.data;
-    $("#schoolName").textContent = S.name; $("#logo").textContent = S.initials; document.title = "Your booking · " + S.name; document.body.classList.toggle("is-test", !!S.test);
+    $("#schoolName").textContent = S.name; $("#logo").textContent = S.initials; document.title = "Your booking · " + S.name; LU.applyBrand(S); document.body.classList.toggle("is-test", !!S.test);
     const l = S.lessons.find((x) => x.id === b.lesson);
     const when = `${fmtDate(b.date, st.lang, { weekday: "long", day: "numeric", month: "long" })} · ${b.time} – ${endTime(b.time, l.durationMin)}`;
     const upcoming = b.date >= todayVN();
