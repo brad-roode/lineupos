@@ -7,7 +7,7 @@ A simple, mobile-first booking and front-desk tool for small surf schools, start
 | Folder | What it is | Netlify site |
 | --- | --- | --- |
 | `/` (root `index.html`) | Clickable prototype with sample data only; nothing is saved | sweet-tiramisu-7c5344 |
-| `danang-surf-club/` | Working test site for "Da Nang Surf Club": real bookings saved, owner dashboard, school sign-up form | danang-surf-club |
+| `danang-surf-club/` | The LineupOS app for every pilot school: bookings, owner dashboards, school sign-up form | lineupos (https://lineupos.netlify.app) |
 
 ## danang-surf-club (the LineupOS app: every school on one site)
 
@@ -21,6 +21,8 @@ The folder keeps its old name so Netlify's settings don't need changing, but it 
 - API: `netlify/functions/api.mts`, data in Netlify Blobs (one store per school)
 
 ### Schools
+
+Live addresses: `https://lineupos.netlify.app/<school>` (the Netlify project was renamed from danang-surf-club on 8 Dec 2026; the old address no longer works).
 
 | School | Address | Details file | Owner passcode env var |
 | --- | --- | --- | --- |
