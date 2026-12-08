@@ -21,6 +21,19 @@
   .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .req{color:var(--bad)}
   .hp{position:absolute;left:-9999px}
+  .guide{line-height:1.5;margin-top:-6px}
+  .colors{display:flex;flex-direction:column;gap:10px}
+  .crow{display:grid;grid-template-columns:48px minmax(0,1fr);gap:10px;align-items:end}
+  .crow input[type=color]{width:48px;height:44px;padding:0;border:1.5px solid var(--line);border-radius:8px;background:#fff;cursor:pointer}
+  .crow .what{text-transform:none;letter-spacing:0;font-weight:600}
+  .hex{font-family:ui-monospace,Menlo,monospace;text-transform:uppercase}
+  .hex.badhex{border-color:var(--bad)}
+  .cprev{border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:13px}
+  .cp-head{background:var(--p-main,#22364A);color:#fff;font-weight:700;padding:10px 12px}
+  .cp-body{background:var(--p-bg,#F4F6F8);color:var(--p-text,#12202B);padding:12px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .cp-title{font-weight:800;font-size:16px}
+  .cp-btn{background:var(--p-hi,#F2EE2A);color:var(--p-on-hi,#12202B);font-weight:700;padding:8px 12px;border-radius:6px}
+  .warnmsg{color:var(--bad-ink,#8A2A1B)}
 </style>
 </head>
 <body>
@@ -172,8 +185,28 @@
     <div class="sec"><fieldset>
       <legend>7. Branding</legend>
       <label class="f">Logo<input name="logo" type="file" accept="image/*"></label>
-      <label class="f">A good photo for the booking page<input name="photo" type="file" accept="image/*"></label>
-      <div class="tiny">Keep uploads small: everything in one form must be under 8 MB in total.</div>
+      <div class="tiny guide"><b>Best:</b> square PNG with a see-through background, at least 500 × 500 px. A JPG on white is fine too.</div>
+
+      <label class="f">A good photo for the booking page<input name="photo" id="photoInput" type="file" accept="image/*"></label>
+      <div class="tiny guide"><b>Size:</b> landscape (wider than tall), at least <b>1600 × 900 px</b>, which is a 16:9 shape. Any normal phone photo held sideways works.<br>
+        <b>Good photo:</b> surfers in the water or a lesson on the beach, bright daylight, with the main action in the <b>middle</b> (phones trim the edges). No text or logos on the photo.</div>
+      <div class="tiny" id="photoMsg" hidden></div>
+
+      <div class="h3" style="font-size:14px;margin-top:4px">Brand colours</div>
+      <div class="tiny guide">Tap a colour box to pick, or type the HEX code (e.g. #1E3A5F). Not sure? Leave them blank and we'll take the colours from the logo.</div>
+      <div class="colors">
+        <div class="crow"><input type="color" data-for="brand_main" aria-label="Pick main colour"><label class="f">Main colour <span class="what">header and banner</span><input name="brand_main" class="hex" placeholder="#1E3A5F" maxlength="7"></label></div>
+        <div class="crow"><input type="color" data-for="brand_highlight" aria-label="Pick highlight colour"><label class="f">Highlight colour <span class="what">buttons and badges</span><input name="brand_highlight" class="hex" placeholder="#F2EE2A" maxlength="7"></label></div>
+        <div class="crow"><input type="color" data-for="brand_text" aria-label="Pick text colour"><label class="f">Text colour <span class="what">headings and writing</span><input name="brand_text" class="hex" placeholder="#12202B" maxlength="7"></label></div>
+        <div class="crow"><input type="color" data-for="brand_background" aria-label="Pick background colour"><label class="f">Background colour <span class="what">page behind the cards</span><input name="brand_background" class="hex" placeholder="#FFFFFF" maxlength="7"></label></div>
+      </div>
+      <div class="cprev" id="cprev" aria-hidden="true">
+        <div class="cp-head">School name</div>
+        <div class="cp-body"><div class="cp-title">Book a lesson</div><div class="cp-btn">See times</div></div>
+      </div>
+      <div class="tiny" id="colorMsg" hidden></div>
+
+      <div class="tiny">Keep uploads small: everything in one form must be under 8 MB in total. Big photos are shrunk automatically before sending.</div>
       <div class="h3" style="font-size:14px">Languages on the booking page</div>
       <div class="checks">
         <label><input type="checkbox" name="languages[]" value="English" checked> English</label>
@@ -196,5 +229,64 @@
     <div class="tiny" style="text-align:center">Sent securely to the LineupOS team.</div>
   </form>
 </div>
+<script>
+(function () {
+  // ---------- brand colours: picker and HEX box stay in step, plus a live preview ----------
+  const norm = (v) => { v = String(v || "").trim().replace(/^#?/, "#").toUpperCase(); if (/^#[0-9A-F]{3}$/.test(v)) v = "#" + v.slice(1).split("").map((c) => c + c).join(""); return /^#[0-9A-F]{6}$/.test(v) ? v : null; };
+  const lum = (hex) => { const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((x) => (x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4))); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+  const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+  const prev = document.getElementById("cprev"), msg = document.getElementById("colorMsg");
+  const vars = { brand_main: "--p-main", brand_highlight: "--p-hi", brand_text: "--p-text", brand_background: "--p-bg" };
+  function update() {
+    const v = {};
+    for (const name in vars) {
+      const box = document.querySelector(`[name="${name}"]`), raw = box.value.trim(), ok = norm(raw);
+      box.classList.toggle("badhex", !!raw && !ok);
+      if (ok) { v[name] = ok; prev.style.setProperty(vars[name], ok); document.querySelector(`[data-for="${name}"]`).value = ok.toLowerCase(); }
+      else prev.style.removeProperty(vars[name]);
+    }
+    if (v.brand_highlight) prev.style.setProperty("--p-on-hi", lum(v.brand_highlight) > 0.4 ? "#12202B" : "#FFFFFF");
+    const notes = [];
+    const bad = Object.keys(vars).filter((n) => { const b = document.querySelector(`[name="${n}"]`); return b.value.trim() && !norm(b.value); });
+    if (bad.length) notes.push("A HEX code needs a # and 6 letters or numbers, e.g. #1E3A5F.");
+    if (v.brand_text && v.brand_background && contrast(v.brand_text, v.brand_background) < 4.5) notes.push("The text and background colours are too close to read easily. We'll adjust them slightly when we build the page.");
+    msg.hidden = !notes.length; msg.className = "tiny warnmsg"; msg.textContent = notes.join(" ");
+  }
+  document.querySelectorAll('input[type=color]').forEach((pick) => pick.addEventListener("input", () => {
+    document.querySelector(`[name="${pick.dataset.for}"]`).value = pick.value.toUpperCase(); update();
+  }));
+  document.querySelectorAll(".hex").forEach((box) => {
+    box.addEventListener("input", update);
+    box.addEventListener("blur", () => { const ok = norm(box.value); if (ok) box.value = ok; update(); });
+  });
+
+  // ---------- photo: check its size and shrink big phone photos before sending ----------
+  const input = document.getElementById("photoInput"), pmsg = document.getElementById("photoMsg");
+  input.addEventListener("change", async () => {
+    pmsg.hidden = true;
+    const f = input.files && input.files[0];
+    if (!f || !/^image\/(jpeg|png|webp)$/.test(f.type)) return;
+    try {
+      const img = await createImageBitmap(f);
+      const notes = [];
+      if (img.width < img.height) notes.push("This photo is portrait (taller than wide). A landscape photo fits the booking page much better.");
+      else if (img.width < 1200) notes.push(`This photo is only ${img.width} px wide, so it may look blurry. 1600 px or wider is best.`);
+      if (f.size > 1.5 * 1024 * 1024 && img.width > 1600 && window.DataTransfer) {
+        const scale = 1920 / img.width, c = document.createElement("canvas");
+        c.width = 1920; c.height = Math.round(img.height * scale);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        const blob = await new Promise((r) => c.toBlob(r, "image/jpeg", 0.85));
+        if (blob && blob.size < f.size) {
+          const dt = new DataTransfer();
+          dt.items.add(new File([blob], f.name.replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" }));
+          input.files = dt.files;
+          notes.push(`Photo shrunk from ${(f.size / 1048576).toFixed(1)} MB to ${(blob.size / 1048576).toFixed(1)} MB so the form can send. Quality is still fine for the booking page.`);
+        }
+      }
+      if (notes.length) { pmsg.textContent = notes.join(" "); pmsg.hidden = false; }
+    } catch (e) { /* older phones: send the photo as it is */ }
+  });
+})();
+</script>
 </body>
 </html>
