@@ -9,13 +9,29 @@ A simple, mobile-first booking and front-desk tool for small surf schools, start
 | `/` (root `index.html`) | Clickable prototype with sample data only; nothing is saved | sweet-tiramisu-7c5344 |
 | `danang-surf-club/` | Working test site for "Da Nang Surf Club": real bookings saved, owner dashboard, school sign-up form | danang-surf-club |
 
-## danang-surf-club
+## danang-surf-club (the LineupOS app: every school on one site)
 
-- Guest booking page: `/` (tracked links: `/?src=instagram`)
-- Guest "manage my booking" page: `/b/<id>?t=<token>`
-- Owner dashboard: `/owner` (passcode set in the Netlify env var `OWNER_PASSCODE`)
+The folder keeps its old name so Netlify's settings don't need changing, but it now holds every pilot school.
+
+- Guest booking page: `/<school>` (tracked links: `/<school>?src=instagram`)
+- Guest "manage my booking" page: `/<school>/b/<id>?t=<token>`
+- Owner dashboard: `/<school>/owner`
+- Old addresses (`/`, `/owner`, `/b/...`) send people to Da Nang Surf Club
 - School sign-up form for the BA: `/join` (Netlify Forms)
-- API: `netlify/functions/api.mts`, data in Netlify Blobs
-- School details (lessons, prices, times): `shared/school.mjs` (sample data for testing)
+- API: `netlify/functions/api.mts`, data in Netlify Blobs (one store per school)
 
-Netlify settings for this site: base directory `danang-surf-club`, no build command, publish directory `public`.
+### Schools
+
+| School | Address | Details file | Owner passcode env var |
+| --- | --- | --- | --- |
+| Da Nang Surf Club (sample) | `/danang-surf-club` | `shared/school.mjs` | `OWNER_PASSCODE` |
+| Surf School for Faff Lords (test) | `/faff-lords` | `shared/schools/faff-lords.mjs` | `OWNER_PASSCODE_FAFF_LORDS` |
+
+### Adding a school
+
+1. Copy `shared/schools/faff-lords.mjs` to `shared/schools/<id>.mjs` and fill it in from the sign-up form. Give it its own `id`, `store` and `passcodeEnv`.
+2. List it in `shared/schools.mjs`.
+3. Add its passcode env var in Netlify.
+4. Add its look (optional): `brand` colours (main, highlight, text, background as HEX codes), plus `logo` and `cover` image paths. Put the image files in `public/schools/<id>/`. Leave any of these out and the school keeps the standard LineupOS look.
+5. Set `test: false` only when it is ready for real guests.
+

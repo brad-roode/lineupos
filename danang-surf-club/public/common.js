@@ -4,8 +4,12 @@ window.LU = (function () {
   const $ = (s, r) => (r || document).querySelector(s);
   const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
 
+  // Which school this page is for: the first part of the address, e.g. /faff-lords/owner
+  const SID = (location.pathname.split("/").filter(Boolean)[0] || "").toLowerCase();
+  const base = location.origin + "/" + SID; // e.g. https://site/faff-lords
+
   async function api(path, opts = {}) {
-    const headers = { "content-type": "application/json" };
+    const headers = { "content-type": "application/json", "x-school": SID };
     const pass = opts.owner ? getPass() : null;
     if (pass) headers["x-passcode"] = pass;
     const res = await fetch("/api" + path, {
@@ -23,8 +27,8 @@ window.LU = (function () {
     return data;
   }
 
-  function getPass() { try { return localStorage.getItem("lu-pass") || ""; } catch (e) { return ""; } }
-  function setPass(p) { try { p ? localStorage.setItem("lu-pass", p) : localStorage.removeItem("lu-pass"); } catch (e) {} }
+  function getPass() { try { return localStorage.getItem("lu-pass-" + SID) || ""; } catch (e) { return ""; } }
+  function setPass(p) { try { p ? localStorage.setItem("lu-pass-" + SID, p) : localStorage.removeItem("lu-pass-" + SID); } catch (e) {} }
 
   const todayVN = () => new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(new Date());
   function addDays(date, n) {
@@ -81,5 +85,31 @@ window.LU = (function () {
     svg.innerHTML = `<g fill="#12202B">${cells}${finder(0, 0)}${finder(n - 7, 0)}${finder(0, n - 7)}</g>`;
   }
 
-  return { $, $$, api, getPass, setPass, todayVN, addDays, fmtDate, endTime, money, waNumber, zaloNumber, waLink, toast, copy, esc, sampleQR };
+  // ---------- school branding ----------
+  // A school's settings can give brand colours, a logo and a cover photo (see shared/schools/).
+  // Anything left out keeps the standard LineupOS look.
+  const isHex = (v) => /^#[0-9a-f]{6}$/i.test(v || "");
+  const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const hex = (c) => "#" + c.map((x) => Math.round(Math.max(0, Math.min(255, x))).toString(16).padStart(2, "0")).join("");
+  const mix = (a, b, t) => hex(rgb(a).map((x, i) => x + (rgb(b)[i] - x) * t)); // t = share of b
+  const lum = (h) => { const c = rgb(h).map((x) => x / 255).map((x) => (x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4))); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+  function applyBrand(S) {
+    const b = (S && S.brand) || {}, root = document.documentElement.style;
+    if (isHex(b.main)) {
+      root.setProperty("--accent", b.main);
+      root.setProperty("--accent-dark", mix(b.main, "#000000", 0.25));
+      root.setProperty("--accent-soft", mix(b.main, "#FFFFFF", 0.86));
+      const meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.content = b.main;
+    }
+    if (isHex(b.highlight)) {
+      root.setProperty("--yellow", b.highlight);
+      root.setProperty("--on-yellow", lum(b.highlight) > 0.35 ? (isHex(b.text) && lum(b.text) < 0.2 ? b.text : "#141A20") : "#FFFFFF");
+    }
+    if (isHex(b.text) && lum(b.text) < 0.2) root.setProperty("--ink", b.text); // ignore a text colour too light to read
+    if (isHex(b.background) && lum(b.background) > 0.6) root.setProperty("--surface", b.background);
+    if (S && S.logo) $$(".logo").forEach((el) => { el.innerHTML = `<img src="${esc(S.logo)}" alt="">`; });
+    if (S && S.cover) $$(".band").forEach((el) => { el.classList.add("has-cover"); el.style.backgroundImage = `url("${encodeURI(S.cover)}")`; });
+  }
+
+  return { SID, base, applyBrand, $, $$, api, getPass, setPass, todayVN, addDays, fmtDate, endTime, money, waNumber, zaloNumber, waLink, toast, copy, esc, sampleQR };
 })();
