@@ -131,3 +131,5 @@ label.check input{width:20px;height:20px;margin:0;accent-color:var(--accent);fle
 
 /* The "test site" strip only shows for schools marked test: true */
 body.is-test .testbar{display:block}
+/* Pages stay hidden until the school's colours are applied, so the standard look never flashes first */
+html.lu-wait body{visibility:hidden}

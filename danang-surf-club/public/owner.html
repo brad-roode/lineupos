@@ -12,6 +12,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/app.css">
+<script>document.documentElement.classList.add("lu-wait");setTimeout(function(){document.documentElement.classList.remove("lu-wait")},2500)</script>
+
 </head>
 <body>
 <div class="wrap grey" id="app">
@@ -438,7 +440,7 @@
   api("/config").then((c) => {
     $("#loginSchool").textContent = c.school.name;
     document.title = "Owner · " + c.school.name; LU.applyBrand(c.school); document.body.classList.toggle("is-test", !!c.school.test);
-  }).catch((e) => { $("#loginSchool").textContent = e.status === 404 ? "School not found. Check the address." : ""; });
+  }).catch((e) => { LU.reveal(); $("#loginSchool").textContent = e.status === 404 ? "School not found. Check the address." : ""; });
   if (getPass()) {
     api("/owner/login", { owner: true, body: {} }).then(() => { $("#tabs").classList.remove("hidden"); tab("day"); }).catch(() => { setPass(""); showLogin(); });
   } else showLogin();
