@@ -11,6 +11,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/app.css">
+<script>document.documentElement.classList.add("lu-wait");setTimeout(function(){document.documentElement.classList.remove("lu-wait")},2500)</script>
+
 </head>
 <body>
 <div class="wrap">
@@ -350,7 +352,7 @@
     $("#zaloContact").href = "https://zalo.me/" + S.zalo;
     sampleQR($("#qrSvg"));
     applyLang();
-  }).catch((e) => { $("#lessons").innerHTML = `<div class="note bad">${esc(e.message)}</div>`; });
+  }).catch((e) => { LU.reveal(); $("#lessons").innerHTML = `<div class="note bad">${esc(e.message)}</div>`; });
   applyLang();
 })();
 </script>

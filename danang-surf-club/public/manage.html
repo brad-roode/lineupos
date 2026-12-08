@@ -10,6 +10,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/app.css">
+<script>document.documentElement.classList.add("lu-wait");setTimeout(function(){document.documentElement.classList.remove("lu-wait")},2500)</script>
+
 </head>
 <body>
 <div class="wrap">
@@ -44,6 +46,7 @@
       render();
       if (st.mode === "rebook") loadAvail();
     } catch (e) {
+      LU.reveal();
       $("#main").innerHTML = `<div class="note bad">${esc(T("notFound"))}</div>`;
     }
   }

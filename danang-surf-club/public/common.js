@@ -93,6 +93,7 @@ window.LU = (function () {
   const hex = (c) => "#" + c.map((x) => Math.round(Math.max(0, Math.min(255, x))).toString(16).padStart(2, "0")).join("");
   const mix = (a, b, t) => hex(rgb(a).map((x, i) => x + (rgb(b)[i] - x) * t)); // t = share of b
   const lum = (h) => { const c = rgb(h).map((x) => x / 255).map((x) => (x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4))); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+  const reveal = () => document.documentElement.classList.remove("lu-wait");
   function applyBrand(S) {
     const b = (S && S.brand) || {}, root = document.documentElement.style;
     if (isHex(b.main)) {
@@ -108,8 +109,12 @@ window.LU = (function () {
     if (isHex(b.text) && lum(b.text) < 0.2) root.setProperty("--ink", b.text); // ignore a text colour too light to read
     if (isHex(b.background) && lum(b.background) > 0.6) root.setProperty("--surface", b.background);
     if (S && S.logo) $$(".logo").forEach((el) => { el.innerHTML = `<img src="${esc(S.logo)}" alt="">`; });
-    if (S && S.cover) $$(".band").forEach((el) => { el.classList.add("has-cover"); el.style.backgroundImage = `url("${encodeURI(S.cover)}")`; });
+    if (S && S.cover) {
+      $$(".band").forEach((el) => { el.classList.add("has-cover"); el.style.backgroundImage = `url("${encodeURI(S.cover)}")`; });
+      // Show the page once the cover has loaded, or after 0.8 s at most
+      const img = new Image(); img.onload = img.onerror = reveal; img.src = S.cover; setTimeout(reveal, 800);
+    } else reveal();
   }
 
-  return { SID, base, applyBrand, $, $$, api, getPass, setPass, todayVN, addDays, fmtDate, endTime, money, waNumber, zaloNumber, waLink, toast, copy, esc, sampleQR };
+  return { SID, base, applyBrand, reveal, $, $$, api, getPass, setPass, todayVN, addDays, fmtDate, endTime, money, waNumber, zaloNumber, waLink, toast, copy, esc, sampleQR };
 })();
