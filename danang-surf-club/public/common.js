@@ -4,8 +4,12 @@ window.LU = (function () {
   const $ = (s, r) => (r || document).querySelector(s);
   const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
 
+  // Which school this page is for: the first part of the address, e.g. /faff-lords/owner
+  const SID = (location.pathname.split("/").filter(Boolean)[0] || "").toLowerCase();
+  const base = location.origin + "/" + SID; // e.g. https://site/faff-lords
+
   async function api(path, opts = {}) {
-    const headers = { "content-type": "application/json" };
+    const headers = { "content-type": "application/json", "x-school": SID };
     const pass = opts.owner ? getPass() : null;
     if (pass) headers["x-passcode"] = pass;
     const res = await fetch("/api" + path, {
@@ -23,8 +27,8 @@ window.LU = (function () {
     return data;
   }
 
-  function getPass() { try { return localStorage.getItem("lu-pass") || ""; } catch (e) { return ""; } }
-  function setPass(p) { try { p ? localStorage.setItem("lu-pass", p) : localStorage.removeItem("lu-pass"); } catch (e) {} }
+  function getPass() { try { return localStorage.getItem("lu-pass-" + SID) || ""; } catch (e) { return ""; } }
+  function setPass(p) { try { p ? localStorage.setItem("lu-pass-" + SID, p) : localStorage.removeItem("lu-pass-" + SID); } catch (e) {} }
 
   const todayVN = () => new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(new Date());
   function addDays(date, n) {
@@ -81,5 +85,5 @@ window.LU = (function () {
     svg.innerHTML = `<g fill="#12202B">${cells}${finder(0, 0)}${finder(n - 7, 0)}${finder(0, n - 7)}</g>`;
   }
 
-  return { $, $$, api, getPass, setPass, todayVN, addDays, fmtDate, endTime, money, waNumber, zaloNumber, waLink, toast, copy, esc, sampleQR };
+  return { SID, base, $, $$, api, getPass, setPass, todayVN, addDays, fmtDate, endTime, money, waNumber, zaloNumber, waLink, toast, copy, esc, sampleQR };
 })();

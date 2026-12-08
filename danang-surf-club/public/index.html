@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Da Nang Surf Club · Book a lesson</title>
-<meta name="description" content="Book a surf lesson with Da Nang Surf Club (test site).">
+<title>Book a lesson</title>
+<meta name="description" content="Book a surf lesson.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#22364A">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,9 +20,9 @@
   <section id="s-home">
     <div class="hero">
       <div class="row">
-        <div class="logo" aria-hidden="true" id="logo">DN</div>
+        <div class="logo" aria-hidden="true" id="logo"></div>
         <div style="flex-grow:1">
-          <div class="bb name" id="schoolName">Da Nang Surf Club</div>
+          <div class="bb name" id="schoolName">&nbsp;</div>
           <div class="area" id="schoolArea"></div>
         </div>
         <div class="lang"><button type="button" data-lang="en" class="on">EN</button><button type="button" data-lang="vi">VI</button></div>
@@ -206,10 +206,14 @@
       </div>`).join("");
     $$("[data-lesson]").forEach((b) => b.addEventListener("click", () => {
       st.lesson = b.dataset.lesson; st.time = null; st.surfers = 1;
-      if (!st.date) st.date = todayVN();
+      if (!st.date || isClosed(st.date)) st.date = firstOpenDay();
       show("time"); renderTime(); loadAvail();
     }));
   }
+
+  // Days the school doesn't run lessons (from its settings, 0 = Sunday)
+  const isClosed = (d) => (S.closedDays || []).includes(new Date(d + "T12:00:00Z").getUTCDay());
+  function firstOpenDay() { let d = todayVN(); for (let i = 0; i < 7 && isClosed(d); i++) d = addDays(d, 1); return d; }
 
   async function loadAvail() {
     const date = st.date;
@@ -217,7 +221,7 @@
     try {
       const a = await api("/availability?date=" + date);
       if (date !== st.date) return;
-      st.avail = a.sessions;
+      st.avail = a.sessions; st.closed = !!a.closed;
       renderSlots();
     } catch (e) { $("#slots").innerHTML = `<div class="note bad">${esc(e.message)}</div>`; }
   }
@@ -228,7 +232,7 @@
     $("#timeSub").textContent = (l.durationMin / 60).toString().replace(".", st.lang === "vi" ? "," : ".") + (st.lang === "vi" ? " giờ · " : " h · ") + priceText(l);
     const start = todayVN();
     $("#days").innerHTML = Array.from({ length: S.daysAhead }, (_, i) => addDays(start, i)).map((d) =>
-      `<button type="button" class="opt day ${d === st.date ? "sel" : ""}" data-date="${d}"><span class="dw">${esc(fmtDate(d, st.lang, { weekday: "short" }))}</span><span class="dn">${Number(d.slice(8))}</span></button>`).join("");
+      `<button type="button" class="opt day ${d === st.date ? "sel" : ""}" data-date="${d}" ${isClosed(d) ? 'disabled title="' + esc(T("closedDay")) + '"' : ""}><span class="dw">${esc(fmtDate(d, st.lang, { weekday: "short" }))}</span><span class="dn">${Number(d.slice(8))}</span></button>`).join("");
     $$("#days [data-date]").forEach((b) => b.addEventListener("click", () => { st.date = b.dataset.date; st.time = null; renderTime(); loadAvail(); }));
     $("#dayLabel").textContent = fmtDate(st.date, st.lang, { weekday: "long", day: "numeric", month: "long" });
     renderSlots();
@@ -238,7 +242,7 @@
     const l = lessonObj();
     if (!st.avail) return;
     const mine = st.avail.filter((s) => s.lesson === l.id);
-    if (!mine.length) { $("#slots").innerHTML = `<div class="small">${T("noTimes")}</div>`; }
+    if (!mine.length) { $("#slots").innerHTML = `<div class="small">${T(st.closed ? "closedDay" : "noTimes")}</div>`; }
     else $("#slots").innerHTML = mine.map((s) => {
       const dis = s.past || s.cancelled || s.left === 0;
       const label = s.cancelled ? T("cancelledConditions") : s.past ? T("passed") : s.left === 0 ? T("full") : l.exclusive ? T("available") : T("spotsLeft", s.left);
@@ -252,7 +256,7 @@
     $("#surfers").textContent = st.surfers;
     const btn = $("#toDetails");
     btn.disabled = !st.time;
-    btn.textContent = st.time ? `${T("continue")} · ${st.time}, ${st.surfers} ${T("surfers").toLowerCase()}` : T("pickTime");
+    btn.textContent = st.time ? `${T("continue")} · ${st.time}, ${T("nSurfers", st.surfers)}` : T("pickTime");
   }
   function maxSurfers() {
     const l = lessonObj();
@@ -274,7 +278,7 @@
   }
   function whenText() {
     const l = lessonObj();
-    return `${fmtDate(st.date, st.lang)} · ${st.time} – ${endTime(st.time, l.durationMin)} · ${st.surfers} ${T("surfers").toLowerCase()}`;
+    return `${fmtDate(st.date, st.lang)} · ${st.time} – ${endTime(st.time, l.durationMin)} · ${T("nSurfers", st.surfers)}`;
   }
   function fillDetails() {
     $("#sumLesson").textContent = L(lessonObj().name);
@@ -328,7 +332,7 @@
     $("#doneTitle").textContent = T("booked", first);
     $("#doneWhen").innerHTML = esc(L(lessonObj().name)) + "<br>" + esc(whenText());
     $("#donePay").innerHTML = st.pay === "qr" ? `<span class="pill ok">${T("depositSent")}</span>` : `<span class="pill wait">${T("payAtBeach")}</span>`;
-    const link = location.origin + "/b/" + st.booking.id + "?t=" + st.booking.token;
+    const link = LU.base + "/b/" + st.booking.id + "?t=" + st.booking.token;
     $("#manageLink").textContent = link;
     $("#meetPoint").textContent = L(S.meetPoint);
     show("done");
@@ -341,6 +345,7 @@
     S = c.school;
     $("#schoolName").textContent = S.name;
     $("#logo").textContent = S.initials;
+    document.title = S.name + " · Book a lesson"; document.body.classList.toggle("is-test", !!S.test);
     $("#waContact").href = "https://wa.me/" + S.whatsapp;
     $("#zaloContact").href = "https://zalo.me/" + S.zalo;
     sampleQR($("#qrSvg"));

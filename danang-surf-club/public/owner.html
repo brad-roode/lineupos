@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Owner · Da Nang Surf Club</title>
+<title>Owner</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#22364A">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -21,7 +21,7 @@
   <section id="v-login" class="pad hidden" style="justify-content:center">
     <div class="card" style="gap:14px">
       <h1 class="h2">Owner login</h1>
-      <div class="small">Da Nang Surf Club</div>
+      <div class="small" id="loginSchool">&nbsp;</div>
       <form id="loginForm" style="display:flex;flex-direction:column;gap:12px">
         <label class="f">Passcode<input id="pass" type="password" inputmode="numeric" autocomplete="current-password" required></label>
         <div class="note bad hidden" id="loginErr"></div>
@@ -34,7 +34,7 @@
   <section id="v-day" class="hidden" style="display:flex;flex-direction:column;flex-grow:1">
     <div style="padding:16px 20px 8px;display:flex;flex-direction:column;gap:12px">
       <div class="between">
-        <div><div style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)" id="schoolName">Da Nang Surf Club · owner</div><h1 class="h1" id="dayTitle">Today</h1></div>
+        <div><div style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)" id="schoolName">&nbsp;</div><h1 class="h1" id="dayTitle">Today</h1></div>
         <div class="row" style="gap:6px">
           <button type="button" class="back" id="prevDay" aria-label="Previous day"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
           <button type="button" class="back" id="nextDay" aria-label="Next day"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
@@ -124,7 +124,7 @@
     { en: "there are no waves", vi: "không có sóng", label: "No waves" },
     { en: "conditions aren't safe", vi: "điều kiện không an toàn", label: "Other / unsafe" },
   ];
-  const manageLink = (b) => `${location.origin}/b/${b.id}?t=${b.token}`;
+  const manageLink = (b) => `${LU.base}/b/${b.id}?t=${b.token}`;
   const first = (b) => (b.name || "").trim().split(/\s+/)[0] || "there";
   function msg(kind, b, extra) {
     const S = st.school, l = S.lessons.find((x) => x.id === b.lesson), vi = b.lang === "vi";
@@ -390,13 +390,13 @@
 
   // ---------- links ----------
   const DEFAULT_LINKS = ["instagram", "google-maps", "beach-sign", "hostel", "facebook", "whatsapp-status"];
-  function savedLinks() { try { return JSON.parse(localStorage.getItem("lu-links") || "[]"); } catch (e) { return []; } }
+  function savedLinks() { try { return JSON.parse(localStorage.getItem("lu-links-" + LU.SID) || "[]"); } catch (e) { return []; } }
   $("#newLinkForm").addEventListener("submit", (e) => {
     e.preventDefault();
     const v = $("#newLinkName").value.toLowerCase().trim().replace(/\s+/g, "-").replace(/[^a-z0-9-]/g, "").slice(0, 40);
     if (!v) return;
     const list = savedLinks(); if (!list.includes(v)) list.push(v);
-    try { localStorage.setItem("lu-links", JSON.stringify(list)); } catch (e) {}
+    try { localStorage.setItem("lu-links-" + LU.SID, JSON.stringify(list)); } catch (e) {}
     $("#newLinkName").value = ""; toast("Link added"); loadLinks();
   });
   async function loadLinks() {
@@ -409,10 +409,10 @@
       const rows = names.map((n) => ({ n, v: d.visits[n] || 0, b: books[n] || 0 })).sort((a, b) => b.b - a.b || b.v - a.v);
       const best = rows.filter((r) => r.v >= 5).sort((a, b) => b.b / b.v - a.b / a.v)[0];
       $("#linksBody").innerHTML = `
-        <div class="card" style="gap:6px;margin-bottom:12px;background:var(--accent-soft);border:0"><div class="tiny" style="font-weight:600">Your main booking link</div><div style="font-size:14px;font-weight:700;word-break:break-all">${esc(location.origin)}/</div></div>
+        <div class="card" style="gap:6px;margin-bottom:12px;background:var(--accent-soft);border:0"><div class="tiny" style="font-weight:600">Your main booking link</div><div style="font-size:14px;font-weight:700;word-break:break-all">${esc(LU.base)}</div></div>
         <div style="display:grid;grid-template-columns:minmax(0,1fr) 50px 64px 42px;gap:6px;padding:0 14px 6px;font-size:11px;font-weight:700;color:var(--muted)"><span>Link</span><span style="text-align:right">Visits</span><span style="text-align:right">Bookings</span><span style="text-align:right">Rate</span></div>
         ${rows.map((r) => {
-          const url = `${location.origin}/?src=${r.n}`;
+          const url = `${LU.base}?src=${r.n}`;
           return `<div class="card" style="padding:12px 14px;gap:8px;margin-bottom:10px${best && best.n === r.n ? ";border:1px solid var(--accent)" : ""}">
             <div style="display:grid;grid-template-columns:minmax(0,1fr) 50px 64px 42px;gap:6px;align-items:baseline;font-size:14px"><b>${esc(r.n)}</b><span class="small" style="text-align:right">${r.v}</span><b style="text-align:right">${r.b}</b><span class="small" style="text-align:right">${r.v ? Math.round((r.b / r.v) * 100) + "%" : "–"}</span></div>
             <div class="between"><span class="tiny" style="word-break:break-all">${esc(url)}</span><span class="row" style="gap:6px;flex-shrink:0"><button type="button" class="chip" data-copy="${esc(url)}" style="padding:6px 10px;color:var(--accent);font-weight:700;font-size:12px">Copy</button><button type="button" class="chip" data-qr="${esc(url)}" data-name="${esc(r.n)}" style="padding:6px 10px;color:var(--accent);font-weight:700;font-size:12px">QR</button></span></div>
@@ -434,6 +434,11 @@
   }
 
   // ---------- start ----------
+  // Show which school this dashboard is for, even before logging in
+  api("/config").then((c) => {
+    $("#loginSchool").textContent = c.school.name;
+    document.title = "Owner · " + c.school.name; document.body.classList.toggle("is-test", !!c.school.test);
+  }).catch((e) => { $("#loginSchool").textContent = e.status === 404 ? "School not found. Check the address." : ""; });
   if (getPass()) {
     api("/owner/login", { owner: true, body: {} }).then(() => { $("#tabs").classList.remove("hidden"); tab("day"); }).catch(() => { setPass(""); showLogin(); });
   } else showLogin();

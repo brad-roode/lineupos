@@ -2,7 +2,54 @@
   publish = "public"
   functions = "netlify/functions"
 
+# Each school lives at its own address:
+#   /<school>              guest booking page
+#   /<school>/owner        owner dashboard
+#   /<school>/b/<id>?t=..  guest "manage my booking" page
+# School ids are listed in shared/schools.mjs. Rules run top to bottom.
+
+# Sign-up form for the BA (not a school)
+[[redirects]]
+  from = "/join"
+  to = "/join.html"
+  status = 200
+
+[[redirects]]
+  from = "/join-thanks"
+  to = "/join-thanks.html"
+  status = 200
+
+# Old one-school addresses keep working (they were Da Nang Surf Club)
+[[redirects]]
+  from = "/"
+  to = "/danang-surf-club"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/owner"
+  to = "/danang-surf-club/owner"
+  status = 301
+  force = true
+
 [[redirects]]
   from = "/b/:id"
+  to = "/danang-surf-club/b/:id"
+  status = 301
+  force = true
+
+# School pages
+[[redirects]]
+  from = "/:school/owner"
+  to = "/owner.html"
+  status = 200
+
+[[redirects]]
+  from = "/:school/b/:id"
   to = "/manage.html"
+  status = 200
+
+[[redirects]]
+  from = "/:school"
+  to = "/index.html"
   status = 200

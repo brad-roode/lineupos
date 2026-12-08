@@ -4,6 +4,9 @@
 
 export const SCHOOL = {
   id: "danang-surf-club",
+  store: "lineupos-dnsc", // Netlify Blobs store name (kept from the one-school version)
+  passcodeEnv: "OWNER_PASSCODE",
+  test: true, // shows the "test site" strip; set false for a real school
   name: "Da Nang Surf Club",
   initials: "DN",
   area: { en: "My Khe Beach, Da Nang", vi: "Bãi biển Mỹ Khê, Đà Nẵng" },

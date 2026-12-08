@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Your booking · Da Nang Surf Club</title>
+<title>Your booking</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#22364A">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,7 +16,7 @@
   <div class="testbar" data-t="testbar">Test site · sample school, prices and times · no real lessons</div>
   <div class="hero" style="gap:10px">
     <div class="between">
-      <div class="row"><div class="logo" aria-hidden="true" style="width:44px;height:44px;font-size:15px" id="logo">DN</div><div class="bb name" style="font-size:24px" id="schoolName">Da Nang Surf Club</div></div>
+      <div class="row"><div class="logo" aria-hidden="true" style="width:44px;height:44px;font-size:15px" id="logo"></div><div class="bb name" style="font-size:24px" id="schoolName">&nbsp;</div></div>
       <div class="lang"><button type="button" data-lang="en" class="on">EN</button><button type="button" data-lang="vi">VI</button></div>
     </div>
   </div>
@@ -60,7 +60,7 @@
     $$("[data-lang]").forEach((x) => x.classList.toggle("on", x.dataset.lang === st.lang));
     if (!st.data) return;
     const { booking: b, school: S } = st.data;
-    $("#schoolName").textContent = S.name; $("#logo").textContent = S.initials;
+    $("#schoolName").textContent = S.name; $("#logo").textContent = S.initials; document.title = "Your booking · " + S.name; document.body.classList.toggle("is-test", !!S.test);
     const l = S.lessons.find((x) => x.id === b.lesson);
     const when = `${fmtDate(b.date, st.lang, { weekday: "long", day: "numeric", month: "long" })} · ${b.time} – ${endTime(b.time, l.durationMin)}`;
     const upcoming = b.date >= todayVN();
@@ -69,7 +69,7 @@
       <div class="card" style="gap:6px">
         <div class="between"><div class="h3">${esc(L(l.name))}</div>${statusPill(b)}</div>
         <div class="small">${esc(when)}</div>
-        <div class="small">${esc(b.name)} · ${b.surfers} ${esc(T("surfers").toLowerCase())}</div>
+        <div class="small">${esc(b.name)} · ${esc(T("nSurfers", b.surfers))}</div>
         <div class="tiny">${T("meet")}: ${esc(L(S.meetPoint))}</div>
       </div>`;
 
@@ -115,7 +115,7 @@
     const l = S.lessons.find((x) => x.id === b.lesson);
     const start = todayVN();
     $("#days").innerHTML = Array.from({ length: S.daysAhead }, (_, i) => addDays(start, i)).map((d) =>
-      `<button type="button" class="opt day ${d === st.date ? "sel" : ""}" data-date="${d}"><span class="dw">${esc(fmtDate(d, st.lang, { weekday: "short" }))}</span><span class="dn">${Number(d.slice(8))}</span></button>`).join("");
+      `<button type="button" class="opt day ${d === st.date ? "sel" : ""}" data-date="${d}" ${(S.closedDays || []).includes(new Date(d + "T12:00:00Z").getUTCDay()) ? "disabled" : ""}><span class="dw">${esc(fmtDate(d, st.lang, { weekday: "short" }))}</span><span class="dn">${Number(d.slice(8))}</span></button>`).join("");
     $$("#days [data-date]").forEach((x) => x.addEventListener("click", () => { st.date = x.dataset.date; st.time = null; render(); loadAvail(); }));
     if (!st.avail) { $("#slots").innerHTML = '<span class="spin"></span>'; return; }
     const mine = st.avail.filter((s) => s.lesson === l.id);
