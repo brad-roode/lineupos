@@ -15,6 +15,15 @@ export const SCHOOL = {
     vi: "Trụ sở Faf, bên ngoài Huda Reef",
   },
   mapsUrl: "https://maps.app.goo.gl/q8CycjGrwgPrTTjt9",
+  // Brand colours: Huda beer's green and silver, as the owner asked (8 Dec 2026).
+  // Huda publishes no official HEX codes; these are a close match.
+  // Not used on the pages yet: per-school colours are the next build step.
+  brand: {
+    main: "#1F4D36", // Huda green: header and banner
+    highlight: "#B9BEC2", // silver: buttons and badges
+    text: "#122A1F", // very dark green: headings and writing
+    background: "#F7FAF8", // near-white: page behind the cards
+  },
   whatsapp: "84704649347",
   zalo: "0704649347",
   currency: "VND",
