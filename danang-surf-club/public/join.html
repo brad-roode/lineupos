@@ -48,15 +48,7 @@
     <p class="hp"><label>Leave this empty <input name="bot-field"></label></p>
 
     <div class="sec"><fieldset>
-      <legend>1. About this sign-up</legend>
-      <div class="two">
-        <label class="f">Your name (BA) <span class="req">*</span><input name="ba_name" required></label>
-        <label class="f">Date of visit<input name="visit_date" type="date"></label>
-      </div>
-    </fieldset></div>
-
-    <div class="sec"><fieldset>
-      <legend>2. The business</legend>
+      <legend>1. The business</legend>
       <label class="f">School / business name <span class="req">*</span><input name="business_name" required></label>
       <div class="checks" role="group" aria-label="Type of business">
         <label><input type="radio" name="business_type" value="Surf school" checked> Surf school</label>
@@ -81,7 +73,7 @@
     </fieldset></div>
 
     <div class="sec"><fieldset>
-      <legend>3. Lessons and prices</legend>
+      <legend>2. Lessons and prices</legend>
       <div class="small">Add up to three lessons. Times can change with the tide: give the usual times and we'll adjust.</div>
       <div class="lessonbox">
         <div class="h3">Lesson 1 <span class="req">*</span></div>
@@ -136,7 +128,7 @@
     </fieldset></div>
 
     <div class="sec"><fieldset>
-      <legend>4. Payments</legend>
+      <legend>3. Payments</legend>
       <div class="small">LineupOS never holds money. Guests pay the school directly.</div>
       <div class="h3" style="font-size:14px">How guests can pay</div>
       <div class="checks">
@@ -154,7 +146,7 @@
     </fieldset></div>
 
     <div class="sec"><fieldset>
-      <legend>5. Cancellations and weather</legend>
+      <legend>4. Cancellations and weather</legend>
       <label class="f">Weather / conditions policy<textarea name="weather_policy" rows="2" placeholder="e.g. Free reschedule or full refund of deposit"></textarea></label>
       <label class="f">If a guest cancels<textarea name="guest_cancel_policy" rows="2" placeholder="e.g. Free up to 24 hours before, then deposit kept"></textarea></label>
       <label class="f">How often are lessons cancelled for weather in season?<input name="weather_frequency" placeholder="e.g. 2–3 days a month"></label>
@@ -163,7 +155,7 @@
     </fieldset></div>
 
     <div class="sec"><fieldset>
-      <legend>6. How they get bookings now</legend>
+      <legend>5. How they get bookings now</legend>
       <div class="checks">
         <label><input type="checkbox" name="channels_now[]" value="WhatsApp"> WhatsApp</label>
         <label><input type="checkbox" name="channels_now[]" value="Zalo"> Zalo</label>
@@ -183,7 +175,7 @@
     </fieldset></div>
 
     <div class="sec"><fieldset>
-      <legend>7. Branding</legend>
+      <legend>6. Branding</legend>
       <label class="f">Logo<input name="logo" type="file" accept="image/*"></label>
       <div class="tiny guide"><b>Best:</b> square PNG with a see-through background, at least 500 × 500 px. A JPG on white is fine too.</div>
 
@@ -217,7 +209,7 @@
     </fieldset></div>
 
     <div class="sec"><fieldset>
-      <legend>8. Pilot agreement</legend>
+      <legend>7. Pilot agreement</legend>
       <div class="small" style="line-height:1.5">The pilot is free for one season. LineupOS sets up the booking page and supports the school. We store guests' names and phone numbers only to run bookings, and never sell them. A short written agreement will follow.</div>
       <label class="check"><input type="checkbox" name="agree_pilot" value="yes" required><span>The owner agrees to join the free pilot on these terms. <span class="req">*</span></span></label>
       <label class="check"><input type="checkbox" name="agree_contact" value="yes"><span>The owner is happy to give feedback once a week during the pilot.</span></label>
