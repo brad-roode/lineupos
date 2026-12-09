@@ -26,6 +26,8 @@ export const SCHOOL = {
   // Original test artwork made for the pilot (not Huda's logo or adverts)
   logo: "/schools/faff-lords/logo.svg",
   cover: "/schools/faff-lords/cover.jpg",
+  // Guest replies go here. TEST: the form gave Rowan's email; swap for the owner's.
+  ownerEmail: "rowannelsen77@gmail.com",
   whatsapp: "84704649347",
   zalo: "0704649347",
   currency: "VND",

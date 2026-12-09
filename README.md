@@ -35,5 +35,6 @@ Live addresses: `https://lineupos.netlify.app/<school>` (the Netlify project was
 2. List it in `shared/schools.mjs`.
 3. Add its passcode env var in Netlify.
 4. Add its look (optional): `brand` colours (main, highlight, text, background as HEX codes), plus `logo` and `cover` image paths. Put the image files in `public/schools/<id>/`. Leave any of these out and the school keeps the standard LineupOS look.
-5. Set `test: false` only when it is ready for real guests.
+5. Set `ownerEmail`: guest emails show the school's name as the sender and replies go to this address. Each school handles its own guests.
+6. Set `test: false` only when it is ready for real guests.
 
