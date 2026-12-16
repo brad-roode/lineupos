@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lull Labs · Simple tools for small tourism businesses</title>
+<meta name="description" content="Lull Labs builds simple, affordable tools for surf schools, tours and small tourism businesses in Da Nang. Our first product is LineupOS, bookings and the front desk on any phone.">
+<meta name="theme-color" content="#22364A">
+<link rel="icon" href="/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#141A20;--muted:#5B6B78;--line:#D7E0E6;--surface:#F4F7F9;--navy:#22364A;--navy-dark:#172737;--soft:#CFD8E0;--yellow:#F2F02A}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased;background:#fff}
+a{color:inherit}
+.bb{font-family:'Bebas Neue',Impact,'Arial Narrow',sans-serif;font-weight:400;letter-spacing:.02em;line-height:1}
+.in{max-width:1040px;margin:0 auto;padding:0 20px}
+/* header */
+header{background:var(--navy);color:#fff}
+.nav{display:flex;align-items:center;gap:12px;padding:16px 0}
+.nav img{width:36px;height:36px}
+.brand{font-size:24px}
+.nav .where{margin-left:auto;color:var(--soft);font-size:13px}
+.nav .cta-s{margin-left:16px;background:var(--yellow);color:var(--ink);text-decoration:none;font-weight:700;font-size:13px;padding:8px 12px;border-radius:6px;white-space:nowrap}
+/* hero */
+.hero{padding:28px 0 56px;display:grid;gap:32px;align-items:center}
+.hero h1{font-size:clamp(44px,9vw,76px);margin:0;color:#fff}
+.hero p{color:var(--soft);font-size:17px;max-width:520px;margin:14px 0 0}
+.btn{display:inline-block;text-decoration:none;font-weight:700;padding:13px 18px;border-radius:6px;font-size:15px}
+.btn.y{background:var(--yellow);color:var(--ink)}
+.btn.o{border:2px solid var(--soft);color:#fff;margin-left:8px}
+.hero .btns{margin-top:24px;display:flex;flex-wrap:wrap;gap:8px}
+.hero .btn.o{margin-left:0}
+.phone{justify-self:center;width:260px;border-radius:30px;border:8px solid #0d1720;overflow:hidden;background:#fff;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.phone img{display:block;width:100%}
+/* sections */
+section{padding:56px 0}
+.kicker{font-size:12px;letter-spacing:.12em;color:var(--muted);font-weight:700;text-transform:uppercase;margin:0 0 6px}
+h2.bb{font-size:clamp(34px,6vw,48px);margin:0;color:var(--navy)}
+h2.bb::after{content:"";display:block;width:44px;height:5px;background:var(--yellow);margin-top:10px}
+.lead{font-size:17px;color:#3d4a55;max-width:620px;margin:16px 0 0}
+.grid{display:grid;gap:14px;margin-top:28px}
+.f{border:1px solid var(--line);border-top:3px solid var(--navy);border-radius:6px;padding:18px;background:#fff}
+.f h3{margin:10px 0 4px;font-size:17px}
+.f p{margin:0;color:var(--muted);font-size:14px}
+.ic{width:38px;height:38px;border-radius:50%;background:var(--yellow);display:flex;align-items:center;justify-content:center}
+.ic svg{width:20px;height:20px;stroke:var(--navy);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.grey{background:var(--surface)}
+.steps{counter-reset:s;display:grid;gap:14px;margin-top:28px}
+.step{background:#fff;border:1px solid var(--line);border-radius:6px;padding:18px 18px 18px 70px;position:relative}
+.step::before{counter-increment:s;content:counter(s);position:absolute;left:18px;top:16px;width:36px;height:36px;border-radius:50%;background:var(--navy);color:#fff;font-family:'Bebas Neue',Impact,sans-serif;font-size:22px;display:flex;align-items:center;justify-content:center}
+.step h3{margin:0 0 4px;font-size:17px}
+.step p{margin:0;color:var(--muted);font-size:14px}
+.free{background:var(--yellow);border-radius:6px;padding:18px 20px;margin-top:20px;font-weight:700}
+.contact{background:var(--navy);color:#fff;text-align:center}
+.contact h2.bb{color:#fff}
+.contact h2.bb::after{margin-left:auto;margin-right:auto}
+.contact p{color:var(--soft);max-width:520px;margin:16px auto 0}
+.contact .btns{margin-top:24px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+footer{background:var(--navy-dark);color:var(--soft);font-size:13px;padding:22px 0;text-align:center}
+@media (min-width:760px){
+  .hero{grid-template-columns:1.3fr 1fr;padding:40px 0 72px}
+  .grid{grid-template-columns:repeat(3,1fr)}
+  .steps{grid-template-columns:repeat(3,1fr)}
+}
+@media (max-width:420px){.nav .where{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="in">
+    <div class="nav">
+      <img src="/logo.svg" alt="">
+      <span class="bb brand">LULL LABS</span>
+      <span class="where">Da Nang, Vietnam</span>
+      <a class="cta-s" href="#pilot">Join the pilot</a>
+    </div>
+    <div class="hero">
+      <div>
+        <h1 class="bb">Simple tools for small tourism businesses</h1>
+        <p>Built in Da Nang for surf schools, tours and the people who run them. Less time on messages and spreadsheets, more time with your guests.</p>
+        <div class="btns">
+          <a class="btn y" href="#pilot">Join the free pilot</a>
+          <a class="btn o" href="#lineupos">See LineupOS</a>
+        </div>
+      </div>
+      <div class="phone"><img src="/lineupos-phone.jpg" alt="A surf school's LineupOS booking page on a phone" width="520" height="1040"></div>
+    </div>
+  </div>
+</header>
+
+<section id="lineupos">
+  <div class="in">
+    <p class="kicker">Our first product</p>
+    <h2 class="bb">LineupOS</h2>
+    <p class="lead">Bookings and the front desk for surf schools, on any phone. Guests book in a minute with no app and no account. Owners see the whole day at a glance.</p>
+    <div class="grid">
+      <div class="f">
+        <div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></div>
+        <h3>One calendar for everything</h3>
+        <p>Direct, walk-in and booking-site bookings in one place, with class sizes kept in check, so nothing gets double booked.</p>
+      </div>
+      <div class="f">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M7 18a4.5 4.5 0 1 1 .5-9A6 6 0 0 1 19 10a4 4 0 0 1-1 8H7z"/><path d="M13 13l-2 4h3l-2 4"/></svg></div>
+        <h3>One-tap weather cancel</h3>
+        <p>Waves too big? Cancel the day in one go. Every guest is told and picks a new time or a refund.</p>
+      </div>
+      <div class="f">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-13.5 7.8L3 21l1.2-4.5A9 9 0 1 1 21 12z"/><path d="M9 10h.01M12 10h.01M15 10h.01"/></svg></div>
+        <h3>Reminders that cut no-shows</h3>
+        <p>Automatic booking emails, plus night-before WhatsApp reminders the owner sends with one tap.</p>
+      </div>
+      <div class="f">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M12 2l3 6 6 .9-4.5 4.3 1 6.3L12 16.6 6.5 19.5l1-6.3L3 8.9 9 8z"/></svg></div>
+        <h3>Your brand, your guests</h3>
+        <p>Your colours, logo and photo on your booking page. Guest emails come from your school and replies go straight to you.</p>
+      </div>
+      <div class="f">
+        <div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h3"/></svg></div>
+        <h3>We never touch your money</h3>
+        <p>Guests pay a deposit to your own bank QR, or pay at the beach. No middleman and no commission.</p>
+      </div>
+      <div class="f">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg></div>
+        <h3>Know what works</h3>
+        <p>See who came, who paid and which link or QR code brought each booking.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="pilot" class="grey">
+  <div class="in">
+    <p class="kicker">How the pilot works</p>
+    <h2 class="bb">Up and running in a week</h2>
+    <div class="steps">
+      <div class="step"><h3>We visit you</h3><p>We show you LineupOS and fill in a short sign-up form together: your lessons, times, prices and policies.</p></div>
+      <div class="step"><h3>We set it all up</h3><p>Your booking page, your branding, your QR codes and the owner dashboard on your phone. Nothing for you to install.</p></div>
+      <div class="step"><h3>You take bookings</h3><p>Share your link and QR codes. We check in each week to fix anything that gets in the way.</p></div>
+    </div>
+    <div class="free">Free for the pilot season. We're starting with a small group of Da Nang surf schools.</div>
+  </div>
+</section>
+
+<section class="contact">
+  <div class="in">
+    <h2 class="bb">Run a surf school or tour in Da Nang?</h2>
+    <p>Get in touch to join the free pilot, or just to see how LineupOS would work for you.</p>
+    <div class="btns">
+      <a class="btn y" href="https://lineupos.lull-labs.com/join">Join the free pilot</a>
+      <a class="btn o" href="CONTACT_LINK">CONTACT_LABEL</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="in">© 2026 Lull Labs · Da Nang, Vietnam · <a href="https://lineupos.lull-labs.com">LineupOS</a></div>
+</footer>
+</body>
+</html>
