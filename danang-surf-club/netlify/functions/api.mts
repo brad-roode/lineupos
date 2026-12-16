@@ -22,7 +22,7 @@ const TZ = "Asia/Ho_Chi_Minh";
 type Ctx = { S: any; s: ReturnType<typeof getStore> };
 const ctxFor = (S: any): Ctx => ({ S, s: getStore({ name: S.store, consistency: "strong" }) });
 // What guests and owners may see (no storage or env var names)
-const publicSchool = (S: any) => { const { store, passcodeEnv, ...rest } = S; return rest; };
+const publicSchool = (S: any) => { const { store, passcodeEnv, ownerEmail, ...rest } = S; return rest; };
 const isClosedDay = (S: any, date: string) => (S.closedDays || []).includes(new Date(date + "T12:00:00Z").getUTCDay());
 
 // ---------- helpers ----------
